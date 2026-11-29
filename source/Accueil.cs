@@ -2,8 +2,8 @@
 // Assistance DIS21) pour garder de très grands boutons, des couleurs franches et aucun piège :
 // un seul clic partout, pas de menu caché, pas de clic droit.
 //
-// Pages : l'accueil (les boutons de la personne), Appeler DIS21, Être rappelé, J'ai un doute,
-// Éteindre. Chaque page se dessine dans Dessiner(), qui sert aussi aux captures d'écran du
+// Pages : l'accueil (les boutons de la personne), Internet (navigateur intégré, voir Navigateur.cs),
+// Appeler DIS21, Être rappelé, J'ai un doute, Éteindre. Chaque page se dessine dans Dessiner(), qui sert aussi aux captures d'écran du
 // mode démonstration.
 
 using System;
@@ -18,7 +18,7 @@ using System.Windows.Forms;
 
 namespace Dis21.PcFacile
 {
-    enum Page { Accueil, Aide, Rappel, Doute, Eteindre }
+    enum Page { Accueil, Internet, Aide, Rappel, Doute, Eteindre }
 
     enum Allure { Plein, Contour, Discret }
 
@@ -62,6 +62,13 @@ namespace Dis21.PcFacile
         readonly System.Windows.Forms.Timer horloge = new System.Windows.Forms.Timer();
         readonly BoutonAccueil flottant;
 
+        // Navigateur intégré, créé au premier usage, et sa barre (boutons, recherche, nom du site).
+        bool internetIntegre;
+        Navigateur navigateur;
+        readonly TextBox champRecherche;
+        RectangleF cadreRecherche;
+        float hauteurBarre;
+
         float kb, kt;   // échelle de la mise en page, échelle du texte (taille choisie dans les réglages)
 
         [DllImport("user32.dll")]
@@ -78,6 +85,8 @@ namespace Dis21.PcFacile
         static extern bool AttachThreadInput(uint fil, uint autreFil, bool rattacher);
         [DllImport("kernel32.dll")]
         static extern uint GetCurrentThreadId();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr SendMessage(IntPtr fenetre, int message, IntPtr w, string l);
 
         public FenetreAccueil(Reglages r)
         {
@@ -107,6 +116,15 @@ namespace Dis21.PcFacile
             champMessage.MaxLength = 1000;
             Controls.Add(champTelephone);
             Controls.Add(champMessage);
+
+            champRecherche = new TextBox();
+            champRecherche.BorderStyle = BorderStyle.None;
+            champRecherche.Visible = false;
+            champRecherche.MaxLength = 300;
+            champRecherche.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Chercher(); } };
+            champRecherche.HandleCreated += delegate { SendMessage(champRecherche.Handle, 0x1501, (IntPtr)1, "Chercher sur Internet"); };
+            Controls.Add(champRecherche);
+            internetIntegre = Moteur.Pret;
 
             horloge.Interval = 250;
             horloge.Tick += delegate { Tic(); };
@@ -162,6 +180,8 @@ namespace Dis21.PcFacile
             if (nouvelle != Page.Rappel) depuisDoute = depuisDoute && nouvelle == Page.Doute;
             page = nouvelle;
             bulle = "";
+            if (navigateur != null) navigateur.Vue.Visible = page == Page.Internet;
+            champRecherche.Visible = page == Page.Internet;
             survol = -1;
             selection = clavier ? 0 : -1;
             champTelephone.Visible = champMessage.Visible = page == Page.Rappel;
@@ -193,10 +213,55 @@ namespace Dis21.PcFacile
         {
             if (DateTime.Now < bloqueJusqua) return;
             bloqueJusqua = DateTime.Now.AddSeconds(2.5);
+            string cible = (t.Cible ?? "").Trim();
+            if (internetIntegre && (cible.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || cible.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+            {
+                OuvrirInternet(cible);
+                return;
+            }
             if (Programme.Demo) { Bulle("Mode démonstration : « " + t.Libelle + " » s'ouvrirait ici."); return; }
             string erreur;
             if (Actions.Ouvrir(t.Cible, out erreur)) Bulle("« " + t.Libelle + " » s'ouvre, patientez un instant.");
             else Bulle("Ce bouton ne répond pas. Appelez DIS21 au " + Marque.Telephone + ".");
+        }
+
+        public void OuvrirAuDemarrage(string adresse)
+        {
+            if (internetIntegre) OuvrirInternet(adresse);
+        }
+
+        void OuvrirInternet(string adresse)
+        {
+            if (navigateur == null)
+            {
+                navigateur = new Navigateur(reglages);
+                navigateur.Message += delegate (string texte) { Bulle(texte); };
+                navigateur.Change += delegate { if (page == Page.Internet) Invalidate(new Rectangle(0, 0, ClientSize.Width, (int)hauteurBarre + 2)); };
+                navigateur.Echec += InternetEnPanne;
+                Controls.Add(navigateur.Vue);
+                navigateur.Demarrer();
+            }
+            navigateur.Aller(adresse);
+            AllerA(Page.Internet);
+        }
+
+        // Le moteur d'Edge n'a pas démarré : on revient au navigateur habituel, pour de bon.
+        void InternetEnPanne(string adresse)
+        {
+            internetIntegre = false;
+            if (navigateur != null) { Controls.Remove(navigateur.Vue); navigateur = null; }
+            AllerA(Page.Accueil);
+            string erreur;
+            if (!string.IsNullOrEmpty(adresse) && !Programme.Demo && Actions.Ouvrir(adresse, out erreur)) Bulle("Internet s'ouvre dans le navigateur habituel.");
+            else Bulle("Internet ne s'ouvre pas. Appelez DIS21 au " + Marque.Telephone + ".");
+        }
+
+        void Chercher()
+        {
+            if (navigateur == null) return;
+            navigateur.Chercher(champRecherche.Text);
+            champRecherche.Text = "";
+            navigateur.Vue.Focus();
         }
 
         void FermerPageInquietante()
@@ -204,7 +269,8 @@ namespace Dis21.PcFacile
             if (DateTime.Now < bloqueJusqua) return;
             bloqueJusqua = DateTime.Now.AddSeconds(1.5);
             int fermes = Actions.FermerNavigateurs(Programme.Demo);
-            if (Programme.Demo) resultatDoute = "Mode démonstration : Internet n'a pas été fermé.";
+            if (navigateur != null) { navigateur.Vider(); fermes++; }
+            if (Programme.Demo) resultatDoute = "Mode démonstration : la page Internet de PC Facile est vidée, les autres navigateurs restent ouverts.";
             else if (fermes > 0) resultatDoute = "C'est fait : Internet est fermé. Tout va bien.";
             else resultatDoute = "Internet était déjà fermé. Tout va bien.";
             Montrer();
@@ -444,6 +510,18 @@ namespace Dis21.PcFacile
 
         void PlacerChamps()
         {
+            if (page == Page.Internet)
+            {
+                int haut = (int)Math.Ceiling(hauteurBarre);
+                Rectangle zone = new Rectangle(0, haut, ClientSize.Width, Math.Max(0, ClientSize.Height - haut));
+                if (navigateur != null && navigateur.Vue.Bounds != zone) navigateur.Vue.Bounds = zone;
+                Font pr = Marque.Texte(26 * kt, false);
+                if (!champRecherche.Font.Equals(pr)) champRecherche.Font = pr;
+                Rectangle rr = Rectangle.Round(new RectangleF(cadreRecherche.X + 16 * kb, cadreRecherche.Y + (cadreRecherche.Height - champRecherche.PreferredHeight) / 2,
+                                                              cadreRecherche.Width - 32 * kb, champRecherche.PreferredHeight));
+                if (champRecherche.Bounds != rr) champRecherche.Bounds = rr;
+                return;
+            }
             if (page != Page.Rappel) return;
             float marge = 16 * kb;
             Font police = Marque.Texte(30 * kt, false);
@@ -465,17 +543,18 @@ namespace Dis21.PcFacile
             kt = kb * reglages.Facteur;
             g.Clear(Marque.Fond);
 
-            float haut = DessinerEntete(g, W);
+            float haut = page == Page.Internet ? BarreInternet(g, W, capture) : DessinerEntete(g, W);
             switch (page)
             {
                 case Page.Accueil: PageAccueil(g, W, H, haut); break;
+                case Page.Internet: if (capture) ApercuPage(g, W, H, haut); break;
                 case Page.Aide: PageAide(g, W, H, haut); break;
                 case Page.Rappel: PageRappel(g, W, H, haut, capture); break;
                 case Page.Doute: PageDoute(g, W, H, haut); break;
                 case Page.Eteindre: PageEteindre(g, W, H, haut); break;
             }
 
-            if (bulle.Length > 0 && !capture)
+            if (bulle.Length > 0 && !capture && page != Page.Internet)
             {
                 Font f = Marque.Texte(24 * kt, true);
                 SizeF t = g.MeasureString(bulle, f);
@@ -515,6 +594,85 @@ namespace Dis21.PcFacile
 
             using (SolidBrush b = new SolidBrush(Marque.Marine)) g.DrawString(minuteAffichee, fh, b, xh, (h - th.Height) / 2);
             return h;
+        }
+
+        // Barre du haut de la page Internet. Première ligne : Accueil, Page précédente, recherche,
+        // J'ai un doute. Seconde ligne : le nom du site (pour repérer un faux site) ou le dernier
+        // message, et à droite Agrandir, Réduire, Imprimer.
+        float BarreInternet(Graphics g, int W, bool capture)
+        {
+            float h1 = 104 * kb, h2 = 64 * kb;
+            hauteurBarre = h1 + h2;
+            g.FillRectangle(Brushes.White, 0, 0, W, h1);
+            float m = 16 * kb, e = 12 * kb, y = 16 * kb, hb = h1 - 32 * kb;
+
+            float x = m;
+            Bouton(g, new RectangleF(x, y, 200 * kb, hb), "Accueil", "", "maison", Allure.Plein, delegate { AllerA(Page.Accueil); }, 28);
+            x += 200 * kb + e;
+            bool retour = navigateur != null && navigateur.PeutRevenir;
+            Bouton(g, new RectangleF(x, y, 280 * kb, hb), "Page précédente", "", null, retour ? Allure.Contour : Allure.Discret,
+                   delegate { if (navigateur != null) navigateur.Revenir(); }, 28);
+            x += 280 * kb + e;
+
+            float ld = 260 * kb;
+            float xd = W - m - ld;
+            Bouton(g, new RectangleF(xd, y, ld, hb), "J'ai un doute", "", "doute", Allure.Contour, delegate { depuisDoute = true; AllerA(Page.Doute); }, 28);
+            float lc = 190 * kb;
+            cadreRecherche = new RectangleF(x, y, Math.Max(80 * kb, xd - e - lc - e - x), hb);
+            Champ(g, cadreRecherche, champRecherche.Focused);
+            if (capture)
+                Texte(g, "Chercher sur Internet", Marque.Texte(26 * kt, false), Marque.Gris, RectangleF.Inflate(cadreRecherche, -16 * kb, 0), StringAlignment.Near, StringAlignment.Center);
+            Bouton(g, new RectangleF(cadreRecherche.Right + e, y, lc, hb), "Chercher", "", null, Allure.Plein, Chercher, 28);
+
+            // Seconde ligne.
+            RectangleF ligne = new RectangleF(0, h1, W, h2);
+            bool message = bulle.Length > 0 && !capture;
+            using (SolidBrush b = new SolidBrush(message ? Marque.Marine : Marque.FondSurvol)) g.FillRectangle(b, ligne);
+            using (Pen p = new Pen(Marque.GrisClair, Math.Max(1f, kb))) g.DrawLine(p, 0, hauteurBarre, W, hauteurBarre);
+
+            float hp = h2 - 14 * kb, yp = h1 + 7 * kb;
+            float xp = W - m;
+            float li = 190 * kb, la = 180 * kb;
+            xp -= li;
+            Bouton(g, new RectangleF(xp, yp, li, hp), "Imprimer", "", "imprimante", Allure.Discret, delegate { if (navigateur != null) navigateur.Imprimer(); }, 22);
+            xp -= e + la;
+            Bouton(g, new RectangleF(xp, yp, la, hp), "Réduire", "", "reduire", Allure.Discret, delegate { if (navigateur != null) navigateur.Zoomer(-10); }, 22);
+            xp -= e + la;
+            Bouton(g, new RectangleF(xp, yp, la, hp), "Agrandir", "", "agrandir", Allure.Discret, delegate { if (navigateur != null) navigateur.Zoomer(10); }, 22);
+            xp -= 2 * e;
+
+            Font fi = Marque.Texte(22 * kt, true), fn = Marque.Texte(22 * kt, false);
+            RectangleF texte = new RectangleF(m + 8 * kb, h1, Math.Max(0, xp - m - 8 * kb), h2);
+            if (message)
+            {
+                Texte(g, bulle, fi, Color.White, texte, StringAlignment.Near, StringAlignment.Center);
+                return hauteurBarre;
+            }
+            string site = capture ? "meteofrance.com" : (navigateur != null ? navigateur.Site : "");
+            string titre = capture ? "Météo-France : prévisions météo gratuites" : (navigateur != null ? navigateur.Titre : "");
+            int bloquees = capture ? 14 : (navigateur != null ? navigateur.Bloquees : 0);
+            string droite = bloquees > 0 ? bloquees + (bloquees > 1 ? " publicités bloquées" : " publicité bloquée") : "";
+            float ldroite = droite.Length > 0 ? g.MeasureString(droite, fn).Width + 10 * kb : 0;
+            if (droite.Length > 0) Texte(g, droite, fn, Marque.Gris, texte, StringAlignment.Far, StringAlignment.Center);
+            float lsite = 0;
+            if (site.Length > 0)
+            {
+                string vous = "Vous êtes sur " + site;
+                lsite = Math.Min(g.MeasureString(vous, fi).Width + 6 * kb, Math.Max(0, texte.Width - ldroite));
+                Texte(g, vous, fi, Marque.Marine, new RectangleF(texte.X, texte.Y, lsite, h2), StringAlignment.Near, StringAlignment.Center);
+                lsite += 16 * kb;
+            }
+            if (titre.Length > 0 && titre != site)
+                Texte(g, titre, fn, Marque.Gris, new RectangleF(texte.X + lsite, texte.Y, Math.Max(0, texte.Width - lsite - ldroite - 20 * kb), h2), StringAlignment.Near, StringAlignment.Center);
+            return hauteurBarre;
+        }
+
+        // Pour les captures : la page web ne peut pas être photographiée hors écran.
+        void ApercuPage(Graphics g, int W, int H, float haut)
+        {
+            g.FillRectangle(Brushes.White, 0, haut + 1, W, H - haut);
+            Texte(g, "La page du site s'affiche ici, en grand, sans publicités.", Marque.Titre(30 * kt, false), Marque.GrisClair,
+                  new RectangleF(0, haut, W, H - haut), StringAlignment.Center, StringAlignment.Center);
         }
 
         void PageAccueil(Graphics g, int W, int H, float haut)
@@ -771,6 +929,11 @@ namespace Dis21.PcFacile
 
         void Bouton(Graphics g, RectangleF r, string titre, string sousTitre, string icone, Allure allure, MethodInvoker action)
         {
+            Bouton(g, r, titre, sousTitre, icone, allure, action, 30);
+        }
+
+        void Bouton(Graphics g, RectangleF r, string titre, string sousTitre, string icone, Allure allure, MethodInvoker action, float police)
+        {
             bool actif = Active(zones.Count);
             Color fond, bord, texte, texte2;
             float ep;
@@ -790,11 +953,11 @@ namespace Dis21.PcFacile
             Carte(g, r, fond, bord, ep, rayon);
             Selection(g, r, zones.Count, rayon);
 
-            float p = 26 * kb;
+            float p = Math.Min(26 * kb, r.Height * 0.3f);
             float ti = icone != null ? Math.Min(r.Height * 0.46f, 54 * kb) : 0;
-            float ei = icone != null ? 20 * kb : 0;
+            float ei = icone != null && titre.Length > 0 ? 20 * kb : 0;
             float dispo = r.Width - 2 * p - ti - ei;
-            Font ft = Ajuster(g, titre, Marque.Titre(30 * kt, true), dispo, false);
+            Font ft = Ajuster(g, titre, Marque.Titre(police * kt, true), dispo, false);
             Font fs = Ajuster(g, sousTitre, Marque.Texte(20 * kt, false), dispo, false);
             float ht = ft.GetHeight(g), hs = sousTitre.Length > 0 ? fs.GetHeight(g) : 0;
             float lt = Math.Max(g.MeasureString(titre, ft).Width, sousTitre.Length > 0 ? g.MeasureString(sousTitre, fs).Width : 0);
@@ -869,6 +1032,7 @@ namespace Dis21.PcFacile
                 format.Alignment = horizontal;
                 format.LineAlignment = vertical;
                 format.Trimming = StringTrimming.EllipsisWord;
+                if (r.Height < police.GetHeight() * 2.3f) format.FormatFlags |= StringFormatFlags.NoWrap;   // cadre d'une seule ligne
                 g.DrawString(texte, police, b, r, format);
             }
         }

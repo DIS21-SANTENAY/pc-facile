@@ -35,6 +35,7 @@ namespace Dis21.PcFacile
                     Process.Start("explorer.exe", "\"" + dossier + "\"");
                     return true;
                 }
+                if (c.StartsWith("externe:", StringComparison.OrdinalIgnoreCase)) c = c.Substring(8).Trim();   // navigateur habituel
                 if (c.Equals("mail:auto", StringComparison.OrdinalIgnoreCase)) c = MessagerieAuto();
 
                 ProcessStartInfo demarrage = new ProcessStartInfo(c);

@@ -142,6 +142,22 @@ namespace Dis21.PcFacile
                         g.DrawLine(p, P(0.5f, 0.06f), P(0.5f, 0.46f));
                         break;
 
+                    case "agrandir":
+                    case "reduire":
+                        // Loupe avec un plus ou un moins : taille du texte des pages.
+                        g.DrawEllipse(p, R(0.08f, 0.08f, 0.62f, 0.62f));
+                        g.DrawLine(p, P(0.62f, 0.62f), P(0.9f, 0.9f));
+                        g.DrawLine(p, P(0.24f, 0.39f), P(0.54f, 0.39f));
+                        if (nom == "agrandir") g.DrawLine(p, P(0.39f, 0.24f), P(0.39f, 0.54f));
+                        break;
+
+                    case "imprimante":
+                        g.DrawLines(p, new PointF[] { P(0.26f, 0.34f), P(0.26f, 0.1f), P(0.74f, 0.1f), P(0.74f, 0.34f) });
+                        using (GraphicsPath f = Marque.Arrondi(R(0.06f, 0.34f, 0.88f, 0.38f), s * 0.07f)) g.DrawPath(p, f);
+                        g.DrawPolygon(p, new PointF[] { P(0.26f, 0.56f), P(0.74f, 0.56f), P(0.74f, 0.9f), P(0.26f, 0.9f) });
+                        g.FillEllipse(b, R(0.74f, 0.44f, 0.08f, 0.08f));
+                        break;
+
                     case "croix":
                         g.DrawLine(p, P(0.22f, 0.22f), P(0.78f, 0.78f));
                         g.DrawLine(p, P(0.22f, 0.78f), P(0.78f, 0.22f));

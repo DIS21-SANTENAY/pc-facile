@@ -4,6 +4,7 @@
 //   PcFacile.exe --demo                démonstration : réglages fictifs, rien n'est ouvert, fermé,
 //                                      envoyé ni enregistré ; Alt+F4 ferme le programme
 //   PcFacile.exe --captures DOSSIER    enregistre une image de chaque écran dans DOSSIER, puis s'arrête
+//   PcFacile.exe --ouvrir ADRESSE      ouvre directement cette page dans Internet (essais, avec --demo)
 
 using System;
 using System.Drawing;
@@ -18,8 +19,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Écran d'accueil simplifié, par DIS21")]
 [assembly: AssemblyCompany("DIS21")]
 [assembly: AssemblyCopyright("DIS21, Santenay")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 
 namespace Dis21.PcFacile
 {
@@ -30,12 +31,13 @@ namespace Dis21.PcFacile
         [STAThread]
         static void Main(string[] args)
         {
-            string captures = null;
+            string captures = null, ouvrir = null;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i].ToLowerInvariant();
                 if (a == "--demo") Demo = true;
                 else if (a == "--captures" && i + 1 < args.Length) { Demo = true; captures = args[++i]; }
+                else if (a == "--ouvrir" && i + 1 < args.Length) ouvrir = args[++i];
             }
 
             Application.EnableVisualStyles();
@@ -43,6 +45,7 @@ namespace Dis21.PcFacile
             Reglages reglages = Demo ? Reglages.Demonstration() : Reglages.Charger();
 
             if (captures != null) { Capturer(reglages, captures); return; }
+            Moteur.Preparer();   // navigateur intégré : sinon, Internet s'ouvre dans le navigateur habituel
 
             // Une seule copie à la fois : relancer le programme ramène simplement l'accueil devant.
             string nom = Demo ? "DIS21-PcFacile-Demo" : "DIS21-PcFacile";
@@ -57,6 +60,7 @@ namespace Dis21.PcFacile
                 using (EventWaitHandle signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\" + nom + "-Montrer"))
                 {
                     FenetreAccueil accueil = new FenetreAccueil(reglages);
+                    if (ouvrir != null) accueil.Shown += delegate { accueil.OuvrirAuDemarrage(ouvrir); };
                     Thread ecoute = new Thread(delegate ()
                     {
                         while (true)
@@ -77,8 +81,8 @@ namespace Dis21.PcFacile
             Directory.CreateDirectory(dossier);
             using (FenetreAccueil accueil = new FenetreAccueil(reglages))
             {
-                string[] noms = { "accueil", "appeler-dis21", "etre-rappele", "doute", "eteindre" };
-                Page[] pages = { Page.Accueil, Page.Aide, Page.Rappel, Page.Doute, Page.Eteindre };
+                string[] noms = { "accueil", "internet", "appeler-dis21", "etre-rappele", "doute", "eteindre" };
+                Page[] pages = { Page.Accueil, Page.Internet, Page.Aide, Page.Rappel, Page.Doute, Page.Eteindre };
                 for (int i = 0; i < pages.Length; i++)
                     using (Bitmap image = accueil.Photographier(pages[i], 1600, 900))
                         image.Save(Path.Combine(dossier, noms[i] + ".png"), ImageFormat.Png);

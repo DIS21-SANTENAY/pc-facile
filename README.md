@@ -17,12 +17,47 @@ toujours présents : **Appeler DIS21**, **J'ai un doute** et **Éteindre**.
   visible en haut de l'écran : un clic ramène l'écran d'accueil.
 - Alt+F4 ne ferme pas l'accueil : la personne ne peut pas le perdre.
 - Aucun réglage n'est accessible au client.
-- Un seul fichier `PcFacile.exe` (moins de 1 Mo), sans rien à installer ni droits d'administrateur.
+- Un seul fichier `PcFacile.exe` (2 Mo), sans rien à installer ni droits d'administrateur.
   Il demande le .NET Framework 4.8, présent sur tous les Windows 10 et 11.
 
 ![Bouton Accueil](captures/bouton-accueil.png)
 
 ## Les pages
+
+**Internet** : un navigateur intégré à PC Facile, avec le moteur d'Edge (WebView2, présent sur
+Windows 10 et 11). Les boutons de l'accueil qui mènent à une adresse web (Internet, la météo, les
+actualités, un webmail...) s'ouvrent dedans, sans onglets ni menus. En haut : **Accueil**,
+**Page précédente**, une grande zone **Chercher sur Internet** (un mot cherche dans Google, une adresse
+comme `meteofrance.com` ouvre le site) et **J'ai un doute**. Dessous, **le nom du site visité**, pour
+repérer un faux site, et les boutons **Agrandir**, **Réduire** (taille des pages, gardée d'une fois sur
+l'autre) et **Imprimer**.
+
+![Internet dans PC Facile](captures/internet-meteo.png)
+
+Les protections du navigateur :
+
+- **Publicités bloquées** : régies, « contenus sponsorisés » et réseaux de publicités surgissantes
+  (liste `source/pubs.txt`), emplacements publicitaires masqués, protection renforcée d'Edge contre
+  le pistage. Le nombre de publicités bloquées s'affiche dans la barre.
+- **Bandeaux de cookies refusés automatiquement** : PC Facile clique lui-même sur « Tout refuser » ou
+  « Continuer sans accepter » (Google, Didomi, OneTrust, Sourcepoint, Axeptio, tarteaucitron...).
+  Rien n'est jamais accepté à la place de la personne.
+- **Pas de fenêtre surgissante** : un lien qui veut ouvrir une fenêtre s'ouvre à la place de la page.
+- **Notifications, localisation et presse-papiers refusés** ; caméra et micro réservés aux sites de visio
+  (WhatsApp Web, Jitsi, Google Meet, Teams, Zoom, Whereby).
+- **Programmes téléchargés bloqués** (`.exe`, `.msi`, scripts, `.iso`...) avec un message calme ;
+  les autres fichiers vont dans Téléchargements.
+- **Liens qui veulent lancer un programme du poste** (`ms-settings:`, `search-ms:`...) bloqués.
+- **Messages en rafale coupés** : au troisième message d'une page en trente secondes, PC Facile
+  conseille « J'ai un doute ».
+- **La barre de PC Facile reste toujours visible** : une fausse alerte en plein écran ne peut pas la cacher.
+- Pas de clic droit, pas d'outils de développement, filtre SmartScreen actif. Les mots de passe peuvent
+  être retenus (connexion au webmail).
+
+![Protections vérifiées sur une page d'essai](captures/internet-protections.png)
+
+Si le moteur d'Edge manque ou ne démarre pas, PC Facile ouvre simplement le navigateur habituel.
+Pour forcer le navigateur habituel sur un bouton, écrire sa cible `externe:https://...`.
 
 **Appeler DIS21** : le numéro en très grand, le numéro d'urgence, le bouton « Être rappelé » et le nom
 de l'ordinateur à donner au technicien. Si ISL AlwaysOn est installé (c'est le cas des postes préparés
@@ -69,7 +104,8 @@ Chaque bouton a un libellé, une icône et une cible :
 
 | Cible | Ce qui s'ouvre |
 | --- | --- |
-| `https://...` | la page dans le navigateur par défaut |
+| `https://...` | la page dans le navigateur intégré de PC Facile |
+| `externe:https://...` | la page dans le navigateur habituel du poste |
 | `dossier:Images`, `dossier:Documents`, `dossier:Musique`, `dossier:Videos`, `dossier:Bureau`, `dossier:Telechargements` | le dossier de la personne |
 | `dossier:D:\Photos` | un dossier précis |
 | `mail:auto` | Thunderbird, sinon Outlook, sinon le courrier de Windows |
@@ -90,30 +126,46 @@ Les réglages sont dans `%APPDATA%\DIS21\PC Facile\reglages.txt`, un fichier tex
     bouton_accueil=oui
     aide_distance=
     code=
+    zoom_internet=125
+    bloqueur_pub=oui
+    refus_cookies=oui
     tuile=oui|Internet|internet|https://www.google.fr
     tuile=oui|Mes mails|mail|mail:auto
 
 Pour préparer plusieurs postes de la même façon, poser un `reglages.txt` à côté de `PcFacile.exe` :
 il sert de modèle au premier lancement.
 
+Pour bloquer d'autres domaines sur un poste, ajouter un fichier `bloquer.txt` dans le même dossier
+(un domaine par ligne, les sous-domaines sont bloqués aussi). Le navigateur garde ses données
+(connexions, mots de passe) dans `%LOCALAPPDATA%\DIS21\PC Facile\navigateur`.
+
 ### Essayer sans rien toucher
 
     PcFacile.exe --demo                 démonstration : réglages fictifs (Marie), rien n'est ouvert,
                                         fermé, envoyé ni enregistré ; Alt+F4 ferme le programme
     PcFacile.exe --captures DOSSIER     enregistre une image de chaque écran dans DOSSIER
+    PcFacile.exe --demo --ouvrir URL    ouvre directement cette page dans Internet
+
+En démonstration, le navigateur fonctionne pour de vrai (pages, protections), mais ses données vont
+dans `%TEMP%\PcFacile-demo` et aucun fichier n'est téléchargé.
 
 ## Compiler
 
     powershell -ExecutionPolicy Bypass -File compiler.ps1
 
 Le script utilise le compilateur C# fourni par Windows (`csc.exe` du .NET Framework 4) : aucun outil à
-installer. Le code est en C# 5 (pas de `$""`, `?.`, `nameof`). Le logo, l'icône et la police Montserrat
-sont intégrés au programme.
+installer. Le code est en C# 5 (pas de `$""`, `?.`, `nameof`). Le logo, l'icône, la police Montserrat,
+la liste des publicités et les bibliothèques WebView2 sont intégrés au programme ; au premier lancement,
+PcFacile.exe dépose ces dernières dans `%LOCALAPPDATA%\DIS21\PC Facile\webview2\<version>`.
 
 | Fichier | Rôle |
 | --- | --- |
 | `source/Programme.cs` | point d'entrée, une seule copie à la fois, mode démonstration, captures |
 | `source/Accueil.cs` | l'écran d'accueil et ses pages, tout dessiné à la main |
+| `source/Navigateur.cs` | le navigateur intégré et ses protections (publicités, cookies, fenêtres, téléchargements...) |
+| `source/Moteur.cs` | dépose et charge les bibliothèques WebView2 rangées dans le programme |
+| `source/pubs.txt` | les domaines publicitaires bloqués |
+| `source/webview2/` | bibliothèques WebView2 1.0.4314.35 (paquet NuGet Microsoft.Web.WebView2, licence BSD dans `LICENSE.txt`) |
 | `source/BoutonAccueil.cs` | le petit bouton « Accueil » toujours visible |
 | `source/FenetreReglages.cs` | les réglages du technicien, la fenêtre du code |
 | `source/Reglages.cs` | lecture et écriture de `reglages.txt`, boutons proposés d'office |
@@ -128,6 +180,8 @@ Assistance DIS21 : le dépôt doit rester privé.
 ## Pistes pour la suite
 
 - Une page « Mes photos » intégrée, en grandes vignettes, sans passer par l'Explorateur.
+- Des favoris en grandes tuiles sur la page Internet.
+- Les messages d'un site (alerte, confirmation) dans une fenêtre aux couleurs de PC Facile.
 - Lecture à voix haute des boutons (synthèse vocale de Windows).
 - Contacts en photos pour appeler la famille en visio.
 - Masquer le bouton « Accueil » pendant une vidéo en plein écran.

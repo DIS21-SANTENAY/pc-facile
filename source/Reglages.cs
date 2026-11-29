@@ -39,6 +39,9 @@ namespace Dis21.PcFacile
         public bool BoutonAccueil = true;      // petit bouton « Accueil » toujours visible en haut de l'écran
         public string AideDistance = "";       // programme ou adresse à ouvrir pour l'aide à distance (vide : aucun)
         public string EmpreinteCode = "";      // SHA-256 du code technicien (vide : code par défaut)
+        public int ZoomInternet = 125;         // taille des pages web, en pourcentage
+        public bool BloqueurPub = true;        // publicités bloquées dans le navigateur intégré
+        public bool RefusCookies = true;       // bandeaux de cookies refusés automatiquement
         public List<Tuile> Tuiles = new List<Tuile>();
 
         public static string Dossier
@@ -122,6 +125,9 @@ namespace Dis21.PcFacile
                         case "bouton_accueil": r.BoutonAccueil = Oui(valeur); break;
                         case "aide_distance": r.AideDistance = valeur; break;
                         case "code": r.EmpreinteCode = valeur; break;
+                        case "zoom_internet": int zoom; if (int.TryParse(valeur, out zoom)) r.ZoomInternet = Math.Max(80, Math.Min(250, zoom)); break;
+                        case "bloqueur_pub": r.BloqueurPub = Oui(valeur); break;
+                        case "refus_cookies": r.RefusCookies = Oui(valeur); break;
                         case "tuile":
                             string[] parts = valeur.Split(new char[] { '|' }, 4);
                             if (parts.Length == 4) r.Tuiles.Add(new Tuile(Oui(parts[0]), parts[1].Trim(), parts[2].Trim(), parts[3].Trim()));
@@ -147,7 +153,7 @@ namespace Dis21.PcFacile
                 StringBuilder t = new StringBuilder();
                 t.AppendLine("# Réglages de PC Facile (DIS21). Modifiables depuis le programme : appui long sur le logo, ou Ctrl+Maj+F12.");
                 t.AppendLine("# Boutons : tuile=oui ou non|libellé|icône|cible");
-                t.AppendLine("# Cibles : adresse web, dossier:Images, dossier:Documents, mail:auto, whatsapp:, chemin d'un programme.");
+                t.AppendLine("# Cibles : adresse web (ouverte dans PC Facile ; externe:https://... pour le navigateur habituel), dossier:Images, dossier:Documents, mail:auto, whatsapp:, chemin d'un programme.");
                 t.AppendLine("prenom=" + Prenom);
                 t.AppendLine("client=" + NomClient);
                 t.AppendLine("telephone=" + TelephoneClient);
@@ -155,6 +161,9 @@ namespace Dis21.PcFacile
                 t.AppendLine("bouton_accueil=" + (BoutonAccueil ? "oui" : "non"));
                 t.AppendLine("aide_distance=" + AideDistance);
                 t.AppendLine("code=" + EmpreinteCode);
+                t.AppendLine("zoom_internet=" + ZoomInternet);
+                t.AppendLine("bloqueur_pub=" + (BloqueurPub ? "oui" : "non"));
+                t.AppendLine("refus_cookies=" + (RefusCookies ? "oui" : "non"));
                 foreach (Tuile tuile in Tuiles)
                     t.AppendLine("tuile=" + (tuile.Visible ? "oui" : "non") + "|" + tuile.Libelle.Replace("|", " ") + "|" + tuile.Icone + "|" + tuile.Cible);
                 Directory.CreateDirectory(Dossier);

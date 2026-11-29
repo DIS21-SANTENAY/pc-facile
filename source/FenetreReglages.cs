@@ -13,7 +13,7 @@ namespace Dis21.PcFacile
         readonly Reglages reglages;
         readonly TextBox prenom = new TextBox(), client = new TextBox(), telephone = new TextBox(), aide = new TextBox(), code = new TextBox();
         readonly ComboBox taille = new ComboBox();
-        readonly CheckBox boutonAccueil = new CheckBox(), demarrage = new CheckBox();
+        readonly CheckBox boutonAccueil = new CheckBox(), demarrage = new CheckBox(), bloqueur = new CheckBox(), cookies = new CheckBox();
         readonly DataGridView tuiles = new DataGridView();
         public bool Quitter;
 
@@ -61,8 +61,10 @@ namespace Dis21.PcFacile
             taille.Items.AddRange(new object[] { "Normale", "Grande", "Très grande" });
             taille.SetBounds(20, y + 22, 280, 26);
             boutonAccueil.Text = "Bouton « Accueil » toujours visible en haut de l'écran";
-            boutonAccueil.SetBounds(320, y + 22, 400, 26);
-            Controls.AddRange(new Control[] { taille, boutonAccueil });
+            boutonAccueil.SetBounds(320, y + 22, 340, 26);
+            bloqueur.Text = "Bloquer les publicités dans Internet";
+            bloqueur.SetBounds(670, y + 22, 240, 26);
+            Controls.AddRange(new Control[] { taille, boutonAccueil, bloqueur });
             y += 64;
 
             Etiquette("Boutons de l'accueil (dans l'ordre d'affichage)", 20, y);
@@ -96,7 +98,7 @@ namespace Dis21.PcFacile
             y += 36;
 
             Label aideCible = new Label();
-            aideCible.Text = "Ce qui s'ouvre : une adresse web (https://...), dossier:Images, dossier:Documents, dossier:Musique, "
+            aideCible.Text = "Ce qui s'ouvre : une adresse web (https://..., ouverte dans PC Facile ; externe:https://... pour le navigateur habituel), dossier:Images, dossier:Documents, dossier:Musique, "
                            + "mail:auto (Thunderbird, Outlook ou le courrier de Windows), whatsapp:, ou le chemin d'un programme.";
             aideCible.ForeColor = Marque.Gris;
             aideCible.SetBounds(20, y, 880, 36);
@@ -125,15 +127,9 @@ namespace Dis21.PcFacile
             code.UseSystemPasswordChar = true;
             demarrage.Text = "Démarrer PC Facile avec Windows";
             demarrage.SetBounds(320, y + 22, 280, 26);
-            Controls.AddRange(new Control[] { demarrage, code });
-            if (Programme.Demo)
-            {
-                Label demo = new Label();
-                demo.Text = "Démonstration : rien n'est enregistré ni installé.";
-                demo.ForeColor = Marque.Rouge;
-                demo.SetBounds(610, y + 26, 300, 20);
-                Controls.Add(demo);
-            }
+            cookies.Text = "Refuser les cookies automatiquement";
+            cookies.SetBounds(610, y + 22, 300, 26);
+            Controls.AddRange(new Control[] { demarrage, code, cookies });
             y += 62;
 
             ClientSize = new Size(920, y + 56);
@@ -153,6 +149,14 @@ namespace Dis21.PcFacile
             enregistrer.FlatAppearance.BorderSize = 0;
             Button annuler = BoutonBas("Annuler", 800, 100, delegate { Close(); });
             bas.Controls.AddRange(new Control[] { installer, quitter, enregistrer, annuler });
+            if (Programme.Demo)
+            {
+                Label demo = new Label();
+                demo.Text = "Démonstration : rien n'est enregistré ni installé.";
+                demo.ForeColor = Marque.Rouge;
+                demo.SetBounds(366, 19, 300, 20);
+                bas.Controls.Add(demo);
+            }
             CancelButton = annuler;
 
             Remplir();
@@ -165,6 +169,8 @@ namespace Dis21.PcFacile
             telephone.Text = reglages.TelephoneClient;
             taille.SelectedIndex = Math.Max(0, Math.Min(2, reglages.Taille));
             boutonAccueil.Checked = reglages.BoutonAccueil;
+            bloqueur.Checked = reglages.BloqueurPub;
+            cookies.Checked = reglages.RefusCookies;
             aide.Text = reglages.AideDistance;
             demarrage.Checked = Programme.Demo || Actions.DemarrageAutomatique();
             foreach (Tuile t in reglages.Tuiles)
@@ -182,6 +188,8 @@ namespace Dis21.PcFacile
             reglages.TelephoneClient = telephone.Text.Trim();
             reglages.Taille = taille.SelectedIndex;
             reglages.BoutonAccueil = boutonAccueil.Checked;
+            reglages.BloqueurPub = bloqueur.Checked;   // pris en compte au prochain démarrage de PC Facile
+            reglages.RefusCookies = cookies.Checked;
             reglages.AideDistance = aide.Text.Trim();
             if (code.Text.Length > 0) reglages.ChangerCode(code.Text);
             reglages.Tuiles.Clear();
