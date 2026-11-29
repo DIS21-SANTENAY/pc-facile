@@ -1,0 +1,281 @@
+// Ce que PC Facile fait sur le poste : ouvrir un bouton, fermer Internet, éteindre,
+// démarrer avec Windows, s'installer, envoyer une demande de rappel à DIS21.
+// En mode démonstration, l'écran d'accueil n'appelle pas ces fonctions (ou les appelle en simulation).
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Management;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+namespace Dis21.PcFacile
+{
+    static class Actions
+    {
+        const string CleDemarrage = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        const string NomDemarrage = "PC Facile";
+
+        // Ouvre la cible d'un bouton. Renvoie faux (avec la raison) si rien n'a pu être ouvert.
+        public static bool Ouvrir(string cible, out string erreur)
+        {
+            erreur = "";
+            try
+            {
+                string c = (cible ?? "").Trim();
+                if (c.Length == 0) { erreur = "Ce bouton n'a pas de cible."; return false; }
+
+                if (c.StartsWith("dossier:", StringComparison.OrdinalIgnoreCase))
+                {
+                    string dossier = Dossier(c.Substring(8).Trim());
+                    if (dossier == null || !Directory.Exists(dossier)) { erreur = "Dossier introuvable : " + c.Substring(8); return false; }
+                    Process.Start("explorer.exe", "\"" + dossier + "\"");
+                    return true;
+                }
+                if (c.Equals("mail:auto", StringComparison.OrdinalIgnoreCase)) c = MessagerieAuto();
+
+                ProcessStartInfo demarrage = new ProcessStartInfo(c);
+                demarrage.UseShellExecute = true;
+                if (File.Exists(c)) demarrage.WorkingDirectory = Path.GetDirectoryName(c);
+                Process.Start(demarrage);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                erreur = ex.Message;
+                return false;
+            }
+        }
+
+        // Dossiers de la personne, désignés par un nom simple dans les réglages.
+        public static string Dossier(string nom)
+        {
+            string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            switch (Simplifier(nom))
+            {
+                case "images": case "photos": return Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+                case "documents": return Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                case "bureau": return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                case "musique": return Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+                case "videos": return Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+                case "telechargements": return Path.Combine(profil, "Downloads");
+            }
+            return Environment.ExpandEnvironmentVariables(nom);   // chemin complet, par exemple D:\Photos
+        }
+
+        static string Simplifier(string texte)
+        {
+            return (texte ?? "").Trim().ToLowerInvariant().Replace("é", "e").Replace("è", "e");
+        }
+
+        // Messagerie du poste : Thunderbird, sinon Outlook, sinon l'application de courrier par défaut.
+        public static string MessagerieAuto()
+        {
+            foreach (string racine in new string[] { Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramFiles(x86)") })
+            {
+                if (string.IsNullOrEmpty(racine)) continue;
+                string thunderbird = Path.Combine(racine, @"Mozilla Thunderbird\thunderbird.exe");
+                if (File.Exists(thunderbird)) return thunderbird;
+            }
+            try
+            {
+                using (RegistryKey cle = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\OUTLOOK.EXE"))
+                {
+                    string outlook = cle == null ? null : cle.GetValue("") as string;
+                    if (!string.IsNullOrEmpty(outlook) && File.Exists(outlook)) return outlook;
+                }
+            }
+            catch { }
+            return "mailto:";
+        }
+
+        public static bool WhatsAppPresent()
+        {
+            try { using (RegistryKey cle = Registry.ClassesRoot.OpenSubKey("whatsapp")) return cle != null; }
+            catch { return false; }
+        }
+
+        // ISL AlwaysOn (posé par PreparationPoste) : le technicien peut se connecter sans rien demander au client.
+        public static bool IslPresent()
+        {
+            foreach (string racine in new string[] { Environment.GetEnvironmentVariable("ProgramFiles(x86)"), Environment.GetEnvironmentVariable("ProgramFiles") })
+                if (!string.IsNullOrEmpty(racine) && File.Exists(Path.Combine(racine, @"ISL Online\ISL AlwaysOn\ISLAlwaysOn.exe"))) return true;
+            return false;
+        }
+
+        // Ferme les navigateurs de la session : c'est le geste qui fait disparaître une fausse alerte
+        // plein écran (« votre ordinateur est bloqué, appelez ce numéro »). Renvoie le nombre de
+        // navigateurs trouvés ; en simulation, ils sont seulement comptés.
+        public static int FermerNavigateurs(bool simulation)
+        {
+            int session = Process.GetCurrentProcess().SessionId;
+            int trouves = 0;
+            foreach (string nom in new string[] { "msedge", "chrome", "firefox", "opera", "brave", "vivaldi", "iexplore" })
+            {
+                bool present = false;
+                foreach (Process p in Process.GetProcessesByName(nom))
+                {
+                    try
+                    {
+                        if (p.SessionId != session) continue;
+                        present = true;
+                        if (!simulation) p.Kill();
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+                if (present) trouves++;
+            }
+            return trouves;
+        }
+
+        public static void Eteindre()
+        {
+            ProcessStartInfo arret = new ProcessStartInfo("shutdown.exe", "/s /t 0");
+            arret.UseShellExecute = false;
+            arret.CreateNoWindow = true;
+            Process.Start(arret);
+        }
+
+        public static bool DemarrageAutomatique()
+        {
+            try
+            {
+                using (RegistryKey cle = Registry.CurrentUser.OpenSubKey(CleDemarrage))
+                    return cle != null && cle.GetValue(NomDemarrage) != null;
+            }
+            catch { return false; }
+        }
+
+        public static void DemarrageAutomatique(bool actif, string programme)
+        {
+            using (RegistryKey cle = Registry.CurrentUser.CreateSubKey(CleDemarrage))
+            {
+                if (actif) cle.SetValue(NomDemarrage, "\"" + programme + "\"");
+                else if (cle.GetValue(NomDemarrage) != null) cle.DeleteValue(NomDemarrage);
+            }
+        }
+
+        public static string DossierInstallation
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\DIS21\PC Facile"); }
+        }
+
+        // Copie le programme dans le profil de la personne (aucun droit d'administrateur nécessaire),
+        // le fait démarrer avec Windows et pose un raccourci sur le bureau. Renvoie le chemin installé.
+        public static string Installer()
+        {
+            string dossier = DossierInstallation;
+            string cible = Path.Combine(dossier, "PcFacile.exe");
+            string actuel = Application.ExecutablePath;
+            Directory.CreateDirectory(dossier);
+            if (!string.Equals(Path.GetFullPath(actuel), Path.GetFullPath(cible), StringComparison.OrdinalIgnoreCase))
+                File.Copy(actuel, cible, true);
+            DemarrageAutomatique(true, cible);
+            try
+            {
+                string raccourci = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "PC Facile.lnk");
+                Type type = Type.GetTypeFromProgID("WScript.Shell");
+                dynamic shell = Activator.CreateInstance(type);
+                dynamic lien = shell.CreateShortcut(raccourci);
+                lien.TargetPath = cible;
+                lien.WorkingDirectory = dossier;
+                lien.IconLocation = cible + ",0";
+                lien.Description = "PC Facile, par DIS21";
+                lien.Save();
+            }
+            catch { }
+            return cible;
+        }
+
+        public static string Wmi(string requete, string propriete)
+        {
+            try
+            {
+                using (ManagementObjectSearcher recherche = new ManagementObjectSearcher(@"root\cimv2", requete))
+                    foreach (ManagementBaseObject objet in recherche.Get())
+                    {
+                        object valeur = objet[propriete];
+                        if (valeur != null) return Convert.ToString(valeur).Trim();
+                    }
+            }
+            catch { }
+            return "";
+        }
+
+        // Demande de rappel : d'abord KLARIO (demande dans Support et secrétariat), puis la page
+        // de dis21.fr (courriel au technicien) si KLARIO ne répond pas ou refuse. À lancer hors
+        // du fil de l'interface : l'envoi peut prendre quelques secondes.
+        public static bool DemanderRappel(string nom, string telephone, string message, string poste, out string reponse)
+        {
+            string modele = (Wmi("SELECT Manufacturer FROM Win32_ComputerSystem", "Manufacturer") + " "
+                           + Wmi("SELECT Model FROM Win32_ComputerSystem", "Model")).Trim();
+            string serie = Wmi("SELECT SerialNumber FROM Win32_BIOS", "SerialNumber");
+            string systeme = Wmi("SELECT Caption FROM Win32_OperatingSystem", "Caption").Replace("Microsoft ", "");
+            int code;
+            bool reussi = Envoyer(Marque.RelaisAide, nom, telephone, message, poste, modele, serie, systeme, out reponse, out code);
+            if (!reussi && (code == 0 || code == 403 || code == 404 || code >= 500))
+                reussi = Envoyer(Marque.RelaisAideSecours, nom, telephone, message, poste, modele, serie, systeme, out reponse, out code);
+            return reussi;
+        }
+
+        static bool Envoyer(string adresse, string nom, string telephone, string message, string poste,
+                            string modele, string serie, string systeme, out string reponse, out int code)
+        {
+            reponse = "";
+            code = 0;
+            string texte = "";
+            bool accepte = false;
+            try
+            {
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;   // TLS 1.2
+                string[] champs = { "cle", Marque.CleAide, "client", nom, "telephone", telephone, "message", message,
+                                    "poste", poste, "modele", modele, "serie", serie, "systeme", systeme };
+                StringBuilder corps = new StringBuilder();
+                for (int i = 0; i < champs.Length; i += 2)
+                {
+                    if (corps.Length > 0) corps.Append('&');
+                    corps.Append(champs[i]).Append('=').Append(Uri.EscapeDataString(champs[i + 1] ?? ""));
+                }
+                byte[] octets = Encoding.UTF8.GetBytes(corps.ToString());
+
+                HttpWebRequest requete = (HttpWebRequest)WebRequest.Create(adresse);
+                requete.Method = "POST";
+                requete.ContentType = "application/x-www-form-urlencoded; charset=utf-8";
+                requete.UserAgent = "PcFacile/1.0";
+                requete.Timeout = 20000;
+                requete.ContentLength = octets.Length;
+                using (Stream flux = requete.GetRequestStream()) flux.Write(octets, 0, octets.Length);
+                using (HttpWebResponse retour = (HttpWebResponse)requete.GetResponse())
+                using (StreamReader lecteur = new StreamReader(retour.GetResponseStream(), Encoding.UTF8))
+                {
+                    texte = lecteur.ReadToEnd();
+                    code = (int)retour.StatusCode;
+                    accepte = retour.StatusCode == HttpStatusCode.OK && texte.Replace(" ", "").Contains("\"ok\":true");
+                }
+            }
+            catch (WebException ex)
+            {
+                try
+                {
+                    HttpWebResponse refus = ex.Response as HttpWebResponse;
+                    if (refus != null) code = (int)refus.StatusCode;
+                    if (ex.Response != null)
+                        using (StreamReader lecteur = new StreamReader(ex.Response.GetResponseStream(), Encoding.UTF8)) texte = lecteur.ReadToEnd();
+                }
+                catch { }
+            }
+            catch { }
+
+            if (!accepte)
+            {
+                Match m = Regex.Match(texte, "\"message\"\\s*:\\s*\"([^\"]*)\"");
+                if (m.Success) reponse = m.Groups[1].Value;
+            }
+            return accepte;
+        }
+    }
+}

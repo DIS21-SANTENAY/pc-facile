@@ -1,0 +1,4 @@
+bin/
+obj/
+# Le programme compilé est publié dans les Releases, pas dans l'historique
+*.exe
