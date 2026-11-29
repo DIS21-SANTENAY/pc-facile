@@ -1,0 +1,14 @@
+uBlock Origin Lite, rangé tel quel dans PcFacile.exe
+
+Fichier  : ublock.zip = uBOLite_2026.1127.1828.edge.zip, sans aucune modification
+Source   : https://github.com/uBlockOrigin/uBOL-home/releases/tag/2026.1127.1828
+Code     : https://github.com/uBlockOrigin/uBOL-home et https://github.com/gorhill/uBlock
+Licence  : GNU GPL version 3 (LICENSE.txt). uBlock Origin Lite est un programme distinct de
+           PC Facile, livré avec lui ; son code source est disponible aux adresses ci-dessus.
+
+Mettre à jour : télécharger le nouveau fichier .edge.zip de la page des versions, le renommer
+ublock.zip à la place de celui-ci, changer VersionUblock dans source/Moteur.cs, recompiler.
+Au démarrage suivant, PC Facile remplace l'ancienne version dans le navigateur de chaque poste.
+
+Au premier lancement, uBlock active ses listes par défaut (filtres uBlock, EasyList, EasyPrivacy,
+Peter Lowe, uBlock Badware, URLhaus) et la Liste FR, puisque le navigateur de PC Facile est en français.

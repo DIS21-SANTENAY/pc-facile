@@ -212,6 +212,8 @@ namespace Dis21.PcFacile
         // du fil de l'interface : l'envoi peut prendre quelques secondes.
         public static bool DemanderRappel(string nom, string telephone, string message, string poste, out string reponse)
         {
+            reponse = "";
+            if (Marque.CleAide.Length == 0) return false;   // programme compilé sans cle-aide.txt
             string modele = (Wmi("SELECT Manufacturer FROM Win32_ComputerSystem", "Manufacturer") + " "
                            + Wmi("SELECT Model FROM Win32_ComputerSystem", "Model")).Trim();
             string serie = Wmi("SELECT SerialNumber FROM Win32_BIOS", "SerialNumber");

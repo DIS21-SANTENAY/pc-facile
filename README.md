@@ -19,7 +19,7 @@ Plaquette de présentation pour les clients : [plaquette/PC-Facile-DIS21.pdf](pl
   visible en haut de l'écran : un clic ramène l'écran d'accueil.
 - Alt+F4 ne ferme pas l'accueil : la personne ne peut pas le perdre.
 - Aucun réglage n'est accessible au client.
-- Un seul fichier `PcFacile.exe` (2 Mo), sans rien à installer ni droits d'administrateur.
+- Un seul fichier `PcFacile.exe` (11 Mo), sans rien à installer ni droits d'administrateur.
   Il demande le .NET Framework 4.8, présent sur tous les Windows 10 et 11.
 
 ![Bouton Accueil](captures/bouton-accueil.png)
@@ -38,9 +38,16 @@ l'autre) et **Imprimer**.
 
 Les protections du navigateur :
 
-- **Publicités bloquées** : régies, « contenus sponsorisés » et réseaux de publicités surgissantes
-  (liste `source/pubs.txt`), emplacements publicitaires masqués, protection renforcée d'Edge contre
-  le pistage. Le nombre de publicités bloquées s'affiche dans la barre.
+- **Publicités bloquées par uBlock Origin Lite**, chargé dans le navigateur intégré : filtres uBlock,
+  EasyList, EasyPrivacy, liste de Peter Lowe, listes anti-malware uBlock Badware et URLhaus, et la
+  Liste FR (activée d'elle-même, le navigateur étant en français). En plus : la liste de PC Facile
+  (`source/pubs.txt`), les emplacements publicitaires masqués et la protection renforcée d'Edge
+  contre le pistage.
+- **uBlock se met à jour tout seul** (ses listes sont rangées dans l'extension) : une fois par semaine,
+  PC Facile lit les versions publiées sur `github.com/uBlockOrigin/uBOL-home`, prend la plus récente
+  publiée depuis au moins 7 jours, vérifie son empreinte SHA-256 et qu'il s'agit bien d'uBlock
+  Origin Lite, puis l'installe pour le démarrage suivant. Au moindre doute, la version en service
+  reste. Journal : `%LOCALAPPDATA%\DIS21\PC Facile\ublock\journal.txt`.
 - **Bandeaux de cookies refusés automatiquement** : PC Facile clique lui-même sur « Tout refuser » ou
   « Continuer sans accepter » (Google, Didomi, OneTrust, Sourcepoint, Axeptio, tarteaucitron...).
   Rien n'est jamais accepté à la place de la personne.
@@ -147,6 +154,9 @@ Pour bloquer d'autres domaines sur un poste, ajouter un fichier `bloquer.txt` da
                                         fermé, envoyé ni enregistré ; Alt+F4 ferme le programme
     PcFacile.exe --captures DOSSIER     enregistre une image de chaque écran dans DOSSIER
     PcFacile.exe --demo --ouvrir URL    ouvre directement cette page dans Internet
+    PcFacile.exe --demo --ouvrir pcfacile:ublock    ouvre les réglages d'uBlock
+    PcFacile.exe --demo --maj-ublock    vérifie tout de suite la mise à jour d'uBlock
+    PcFacile.exe --demo --sans-ublock   navigateur sans uBlock (pour comparer)
 
 En démonstration, le navigateur fonctionne pour de vrai (pages, protections), mais ses données vont
 dans `%TEMP%\PcFacile-demo` et aucun fichier n'est téléchargé.
@@ -157,15 +167,23 @@ dans `%TEMP%\PcFacile-demo` et aucun fichier n'est téléchargé.
 
 Le script utilise le compilateur C# fourni par Windows (`csc.exe` du .NET Framework 4) : aucun outil à
 installer. Le code est en C# 5 (pas de `$""`, `?.`, `nameof`). Le logo, l'icône, la police Montserrat,
-la liste des publicités et les bibliothèques WebView2 sont intégrés au programme ; au premier lancement,
-PcFacile.exe dépose ces dernières dans `%LOCALAPPDATA%\DIS21\PC Facile\webview2\<version>`.
+la liste des publicités, les bibliothèques WebView2 et uBlock Origin Lite sont intégrés au programme ;
+au premier lancement, PcFacile.exe dépose les bibliothèques dans
+`%LOCALAPPDATA%\DIS21\PC Facile\webview2\<version>` et uBlock dans `...\ublock\<version>`.
+
+**La clé du bouton « Être rappelé » n'est pas dans le dépôt** (il est public). Elle est lue à la
+compilation dans le fichier `cle-aide.txt`, à côté de `compiler.ps1`, exclu de Git. Sans ce fichier,
+le programme compile, mais le bouton ne peut pas envoyer de demande et renvoie vers le téléphone.
+KLARIO et le relais de dis21.fr n'en connaissent que l'empreinte SHA-256.
 
 | Fichier | Rôle |
 | --- | --- |
 | `source/Programme.cs` | point d'entrée, une seule copie à la fois, mode démonstration, captures |
 | `source/Accueil.cs` | l'écran d'accueil et ses pages, tout dessiné à la main |
 | `source/Navigateur.cs` | le navigateur intégré et ses protections (publicités, cookies, fenêtres, téléchargements...) |
-| `source/Moteur.cs` | dépose et charge les bibliothèques WebView2 rangées dans le programme |
+| `source/Moteur.cs` | dépose et charge les bibliothèques WebView2 et uBlock, choisit la version d'uBlock en service |
+| `source/MiseAJour.cs` | mise à jour automatique d'uBlock Origin Lite |
+| `source/ublock/` | uBlock Origin Lite tel que publié (`ublock.zip`), sa licence GPL 3 et la façon de le mettre à jour |
 | `source/pubs.txt` | les domaines publicitaires bloqués |
 | `source/webview2/` | bibliothèques WebView2 1.0.4314.35 (paquet NuGet Microsoft.Web.WebView2, licence BSD dans `LICENSE.txt`) |
 | `source/BoutonAccueil.cs` | le petit bouton « Accueil » toujours visible |
@@ -177,8 +195,12 @@ PcFacile.exe dépose ces dernières dans `%LOCALAPPDATA%\DIS21\PC Facile\webview
 | `source/ressources/` | logo, icône, police Montserrat |
 | `plaquette/` | plaquette commerciale de 4 pages (`PC-Facile-DIS21.pdf`) et sa source HTML |
 
-La clé partagée du relais de rappel (`CleAide` dans `Marque.cs`) est la même que celle de l'outil
-Assistance DIS21 : le dépôt doit rester privé.
+## Licences
+
+uBlock Origin Lite est un programme distinct, livré avec PC Facile sans modification, sous licence
+GNU GPL version 3 (`source/ublock/LICENSE.txt`, et dans l'archive elle-même). Son code source :
+https://github.com/uBlockOrigin/uBOL-home et https://github.com/gorhill/uBlock.
+Les bibliothèques WebView2 sont distribuées par Microsoft sous licence BSD (`source/webview2/LICENSE.txt`).
 
 ## Pistes pour la suite
 

@@ -19,8 +19,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Écran d'accueil simplifié, par DIS21")]
 [assembly: AssemblyCompany("DIS21")]
 [assembly: AssemblyCopyright("DIS21, Santenay")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 namespace Dis21.PcFacile
 {
@@ -45,7 +45,13 @@ namespace Dis21.PcFacile
             Reglages reglages = Demo ? Reglages.Demonstration() : Reglages.Charger();
 
             if (captures != null) { Capturer(reglages, captures); return; }
-            Moteur.Preparer();   // navigateur intégré : sinon, Internet s'ouvre dans le navigateur habituel
+            Moteur.Preparer();
+            if (Array.IndexOf(args, "--sans-ublock") >= 0) Moteur.DossierUblock = null;   // essais de comparaison
+            // uBlock se met à jour seul une fois par semaine ; --maj-ublock vérifie tout de suite (essais),
+            // --maj-ublock-tout télécharge même une version plus ancienne que celle en service (essais).
+            if (reglages.BloqueurPub)
+                MiseAJourUblock.Lancer(Array.IndexOf(args, "--maj-ublock") >= 0 || Array.IndexOf(args, "--maj-ublock-tout") >= 0,
+                                       Array.IndexOf(args, "--maj-ublock-tout") >= 0);   // navigateur intégré : sinon, Internet s'ouvre dans le navigateur habituel
 
             // Une seule copie à la fois : relancer le programme ramène simplement l'accueil devant.
             string nom = Demo ? "DIS21-PcFacile-Demo" : "DIS21-PcFacile";

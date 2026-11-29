@@ -13,7 +13,10 @@ namespace Dis21.PcFacile
     static class Moteur
     {
         public const string Version = "1.0.4314.35";
+        // uBlock Origin Lite (extension GPL 3, rangée telle quelle dans le programme : source/ublock).
+        public const string VersionUblock = "2026.1127.1828";
         public static bool Pret;
+        public static string DossierUblock;   // null si l'extension n'a pas pu être préparée
         static string dossier;
 
         public static string DossierDonnees
@@ -52,8 +55,80 @@ namespace Dis21.PcFacile
                     return File.Exists(chemin) ? Assembly.LoadFrom(chemin) : null;
                 };
                 Pret = Verifier(dossier);
+                if (Pret) PreparerUblock(racine);
             }
             catch { Pret = false; }
+        }
+
+        // uBlock Origin Lite : chaque version vit dans ublock\<version>, avec un fichier valide.txt une fois
+        // complète. La version rangée dans le programme y est décompressée au premier lancement ; celles
+        // téléchargées par MiseAJourUblock s'y ajoutent. La plus récente des versions valides est utilisée.
+        static void PreparerUblock(string racine)
+        {
+            try
+            {
+                Racine = racine;
+                string dossierUblock = Path.Combine(racine, "ublock");
+                string integree = Path.Combine(dossierUblock, VersionUblock);
+                if (!File.Exists(Path.Combine(integree, "valide.txt")))
+                {
+                    byte[] octets = Marque.Ressource("ublock.zip");
+                    if (octets != null) InstallerVersion(octets, integree);
+                }
+                string meilleure = null;
+                foreach (string candidat in Directory.GetDirectories(dossierUblock))
+                {
+                    string version = Path.GetFileName(candidat);
+                    if (!File.Exists(Path.Combine(candidat, "valide.txt")) || !File.Exists(Path.Combine(candidat, "manifest.json"))) continue;
+                    if (meilleure == null || Comparer(version, meilleure) > 0) meilleure = version;
+                }
+                if (meilleure == null) return;
+                VersionUblockActive = meilleure;
+                DossierUblock = Path.Combine(dossierUblock, meilleure);
+            }
+            catch { DossierUblock = null; }
+        }
+
+        public static string Racine;               // dossier des données de PC Facile sur ce poste
+        public static string VersionUblockActive;  // version d'uBlock utilisée par le navigateur
+
+        // Décompresse une archive d'uBlock dans « cible », en passant par un dossier provisoire, puis
+        // pose valide.txt. Les chemins qui sortiraient du dossier sont ignorés.
+        public static void InstallerVersion(byte[] archiveZip, string cible)
+        {
+            string provisoire = cible + ".tmp";
+            if (Directory.Exists(provisoire)) Directory.Delete(provisoire, true);
+            using (MemoryStream flux = new MemoryStream(archiveZip))
+            using (System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(flux))
+            {
+                string base_ = Path.GetFullPath(provisoire) + Path.DirectorySeparatorChar;
+                foreach (System.IO.Compression.ZipArchiveEntry entree in archive.Entries)
+                {
+                    string chemin = Path.GetFullPath(Path.Combine(provisoire, entree.FullName));
+                    if (!chemin.StartsWith(base_, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (entree.FullName.EndsWith("/")) { Directory.CreateDirectory(chemin); continue; }
+                    Directory.CreateDirectory(Path.GetDirectoryName(chemin));
+                    using (Stream source = entree.Open())
+                    using (FileStream fichier = File.Create(chemin)) source.CopyTo(fichier);
+                }
+            }
+            File.WriteAllText(Path.Combine(provisoire, "valide.txt"), DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            if (Directory.Exists(cible)) Directory.Delete(cible, true);
+            Directory.Move(provisoire, cible);
+        }
+
+        // Compare deux numéros de version d'uBlock (2026.1127.1828) partie par partie.
+        public static int Comparer(string a, string b)
+        {
+            string[] pa = (a ?? "").Split('.'), pb = (b ?? "").Split('.');
+            for (int i = 0; i < Math.Max(pa.Length, pb.Length); i++)
+            {
+                long x = 0, y = 0;
+                if (i < pa.Length) long.TryParse(pa[i], out x);
+                if (i < pb.Length) long.TryParse(pb[i], out y);
+                if (x != y) return x < y ? -1 : 1;
+            }
+            return 0;
         }
 
         // Méthode à part : WebView2 n'est chargé qu'ici, une fois le chargement préparé ci-dessus.

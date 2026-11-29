@@ -21,11 +21,26 @@ namespace Dis21
         public const string Courriel = "technicien@dis21.fr";
         public const string Site = "www.dis21.fr";
 
-        // Bouton « Être rappelé » : même relais et même clé que l'outil Assistance DIS21.
+        // Bouton « Être rappelé » : même relais que l'outil Assistance DIS21, avec une clé propre à PC Facile.
         // KLARIO crée une demande dans Support et secrétariat ; la page de dis21.fr (courriel) sert de secours.
         public const string RelaisAide = "https://klario.dis21.fr/assistance_ingest.php";
         public const string RelaisAideSecours = "https://www.dis21.fr/assistance/demande.php";
-        public const string CleAide = "";   // clé retirée de l historique le 29/11/2026
+
+        // La clé n'est pas dans le code (le dépôt est public) : compiler.ps1 range dans le programme le
+        // fichier cle-aide.txt, exclu de Git. Sans lui, le bouton « Être rappelé » renvoie vers le téléphone.
+        static string cleAide;
+        public static string CleAide
+        {
+            get
+            {
+                if (cleAide == null)
+                {
+                    byte[] octets = Ressource("cle-aide.txt");
+                    cleAide = octets == null ? "" : new System.Text.UTF8Encoding(false).GetString(octets).Trim().TrimStart('\uFEFF');
+                }
+                return cleAide;
+            }
+        }
 
         public static readonly Color Bleu = Color.FromArgb(0x32, 0x71, 0xb7);
         public static readonly Color Marine = Color.FromArgb(0x18, 0x36, 0x5e);

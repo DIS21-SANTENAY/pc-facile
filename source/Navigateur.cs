@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using System.Drawing;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -118,11 +119,66 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
             pubs = r.BloqueurPub ? ChargerPubs() : new HashSet<string>();
             vue.Visible = false;
             vue.DefaultBackgroundColor = Color.White;
-            CoreWebView2CreationProperties proprietes = new CoreWebView2CreationProperties();
-            proprietes.UserDataFolder = Moteur.DossierDonnees;   // mots de passe et connexions gardés d'une fois sur l'autre
-            proprietes.Language = "fr-FR";
-            vue.CreationProperties = proprietes;
             vue.CoreWebView2InitializationCompleted += Initialise;
+        }
+
+        // Environnement créé à la main : c'est le seul moyen d'autoriser les extensions (uBlock).
+        // Les données (connexions, mots de passe) sont gardées d'une fois sur l'autre.
+        public async void Demarrer()
+        {
+            try
+            {
+                CoreWebView2EnvironmentOptions options = new CoreWebView2EnvironmentOptions();
+                options.Language = "fr-FR";   // uBlock active ainsi la Liste FR de lui-même
+                options.AreBrowserExtensionsEnabled = UblockVoulu;
+                CoreWebView2Environment environnement = await CoreWebView2Environment.CreateAsync(null, Moteur.DossierDonnees, options);
+                await vue.EnsureCoreWebView2Async(environnement);
+            }
+            catch
+            {
+                if (!pret && Echec != null) Echec(adresseEnAttente);
+            }
+        }
+
+        bool UblockVoulu { get { return reglages.BloqueurPub && Moteur.DossierUblock != null; } }
+        string idUblock;
+        public bool UblockActif { get { return idUblock != null; } }
+
+        // Installe uBlock Origin Lite dans le profil du navigateur, ou le remplace par la version
+        // rangée dans ce programme si elle a changé (repère : ublock-installe.txt).
+        async System.Threading.Tasks.Task ChargerUblock(CoreWebView2 c)
+        {
+            if (!UblockVoulu) return;
+            try
+            {
+                string repere = Path.Combine(Moteur.DossierDonnees, "ublock-installe.txt");
+                string installe = File.Exists(repere) ? File.ReadAllText(repere).Trim() : "";
+                CoreWebView2BrowserExtension trouve = null;
+                foreach (CoreWebView2BrowserExtension x in await c.Profile.GetBrowserExtensionsAsync())
+                    if (x.Name.IndexOf("uBlock", StringComparison.OrdinalIgnoreCase) >= 0) trouve = x;
+                if (trouve != null && installe != Moteur.VersionUblockActive) { await trouve.RemoveAsync(); trouve = null; }
+                if (trouve == null)
+                {
+                    trouve = await c.Profile.AddBrowserExtensionAsync(Moteur.DossierUblock);
+                    Directory.CreateDirectory(Moteur.DossierDonnees);
+                    File.WriteAllText(repere, Moteur.VersionUblockActive);
+                }
+                if (!trouve.IsEnabled) await trouve.EnableAsync(true);
+                idUblock = trouve.Id;
+                Prevenir();
+            }
+            catch (Exception ex)
+            {
+                idUblock = null;
+                System.Diagnostics.Debug.WriteLine("uBlock : " + ex.Message);
+            }
+        }
+
+        // Page de réglages d'uBlock (pour le technicien).
+        public void OuvrirReglagesUblock()
+        {
+            if (idUblock != null) vue.CoreWebView2.Navigate("chrome-extension://" + idUblock + "/dashboard.html");
+            else Dire("uBlock n'est pas chargé dans ce navigateur.");
         }
 
         public Control Vue { get { return vue; } }
@@ -140,13 +196,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
             }
         }
 
-        public void Demarrer()
-        {
-            vue.EnsureCoreWebView2Async(null);
-        }
-
         public void Aller(string adresse)
         {
+            if (adresse == "pcfacile:ublock")   // réglages d'uBlock (technicien, essais)
+            {
+                if (pret) OuvrirReglagesUblock(); else adresseEnAttente = adresse;
+                return;
+            }
             if (!pret) { adresseEnAttente = adresse; return; }
             try { vue.CoreWebView2.Navigate(adresse); }
             catch { Dire("Cette adresse ne s'ouvre pas."); }
@@ -233,6 +289,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
                 c.AddScriptToExecuteOnDocumentCreatedAsync(MasquerPubs);
             }
 
+            Terminer(c);
+        }
+
+        // uBlock d'abord, pour que la première page soit déjà filtrée.
+        async void Terminer(CoreWebView2 c)
+        {
+            await ChargerUblock(c);
             pret = true;
             if (adresseEnAttente != null) { string a = adresseEnAttente; adresseEnAttente = null; Aller(a); }
         }
@@ -280,7 +343,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
                 else { string erreur; Actions.Ouvrir(e.Uri, out erreur); }
                 return;
             }
-            if (schema != "http" && schema != "https" && schema != "about" && schema != "data" && schema != "blob")
+            bool pageUblock = schema == "chrome-extension" && idUblock != null && u.Host == idUblock;   // réglages, page de blocage
+            if (schema != "http" && schema != "https" && schema != "about" && schema != "data" && schema != "blob" && !pageUblock)
             {
                 e.Cancel = true;
                 Dire("Ce lien voulait lancer un programme de l'ordinateur : bloqué par sécurité.");

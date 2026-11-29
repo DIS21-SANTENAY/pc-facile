@@ -2,3 +2,6 @@ bin/
 obj/
 # Le programme compilé est publié dans les Releases, pas dans l'historique
 *.exe
+
+# Clé du bouton « Être rappelé » : lue à la compilation, jamais publiée
+cle-aide.txt
