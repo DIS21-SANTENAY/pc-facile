@@ -1,0 +1,6 @@
+Plaquette PC Facile (4 pages A4), aux couleurs de DIS21.
+
+Pour la régénérer après une modification de plaquette-pc-facile.html (connexion internet
+nécessaire pour les polices et la photo) :
+
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=15000 --print-to-pdf="PC-Facile-DIS21.pdf" "file:///C:/Users/Fabien/ClaudeCode/pc-facile/plaquette/plaquette-pc-facile.html"

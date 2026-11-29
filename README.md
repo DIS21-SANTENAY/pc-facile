@@ -8,6 +8,8 @@ toujours présents : **Appeler DIS21**, **J'ai un doute** et **Éteindre**.
 
 ![Écran d'accueil](captures/accueil.png)
 
+Plaquette de présentation pour les clients : [plaquette/PC-Facile-DIS21.pdf](plaquette/PC-Facile-DIS21.pdf).
+
 ## Principes
 
 - Un seul clic partout, pas de double-clic, pas de clic droit, pas de menu caché.
@@ -173,6 +175,7 @@ PcFacile.exe dépose ces dernières dans `%LOCALAPPDATA%\DIS21\PC Facile\webview
 | `source/Dessin.cs` | les icônes, dessinées au trait |
 | `source/Marque.cs` | coordonnées et charte de DIS21 (couleurs, police, logo) |
 | `source/ressources/` | logo, icône, police Montserrat |
+| `plaquette/` | plaquette commerciale de 4 pages (`PC-Facile-DIS21.pdf`) et sa source HTML |
 
 La clé partagée du relais de rappel (`CleAide` dans `Marque.cs`) est la même que celle de l'outil
 Assistance DIS21 : le dépôt doit rester privé.

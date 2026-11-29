@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC Facile, par DIS21</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bleu: #3271b7;
+    --marine: #18365e;
+    --ciel: #90cdf4;
+    --fond: #f3f7fc;
+    --survol: #e3effb;
+    --gris: #4f5b6b;
+    --trait: #c9d3e0;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: 'Lato', 'Segoe UI', sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: var(--marine);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    padding: 16mm 16mm 24mm;
+  }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3, .titre { font-family: 'Montserrat', sans-serif; font-weight: 600; margin: 0; color: var(--marine); }
+  h2 { font-size: 22pt; line-height: 1.2; margin-bottom: 4mm; }
+  h3 { font-size: 12.5pt; line-height: 1.3; margin-bottom: 1.5mm; }
+  p { margin: 0 0 3mm; }
+  .chapeau { font-size: 12.5pt; color: var(--gris); max-width: 160mm; margin-bottom: 7mm; }
+  .capture {
+    display: block;
+    width: 100%;
+    border: 0.3mm solid var(--trait);
+    border-radius: 3mm;
+    box-shadow: 0 2mm 6mm rgba(24, 54, 94, 0.14);
+  }
+  .pied {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 14mm;
+    padding: 0 16mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9pt;
+    color: var(--gris);
+    border-top: 0.3mm solid var(--trait);
+  }
+  .pied strong { color: var(--marine); }
+
+  /* Couverture */
+  .couverture { padding: 0; }
+  .couverture .haut {
+    padding: 14mm 16mm 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .couverture .haut img { height: 22mm; }
+  .couverture .haut span { font-size: 10pt; color: var(--gris); text-align: right; }
+  .couverture .titrage { padding: 12mm 16mm 0; }
+  .couverture h1 { font-size: 46pt; line-height: 1; color: var(--marine); }
+  .couverture h1 span { color: var(--bleu); }
+  .couverture .accroche { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 17pt; color: var(--bleu); margin: 4mm 0 6mm; }
+  .couverture .intro { font-size: 13pt; color: var(--gris); max-width: 165mm; }
+  .couverture .ecran { padding: 4mm 16mm 0; }
+  .atouts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5mm;
+    padding: 9mm 16mm 0;
+  }
+  .atout { border-top: 1.2mm solid var(--bleu); padding-top: 3mm; }
+  .atout h3 { font-size: 12pt; }
+  .atout p { font-size: 10pt; color: var(--gris); margin: 0; }
+  .bande {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 26mm;
+    background: var(--marine);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16mm;
+  }
+  .bande .tel { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 20pt; }
+  .bande .tel small { display: block; font-family: 'Lato', sans-serif; font-weight: 400; font-size: 10pt; color: var(--ciel); }
+  .bande .site { text-align: right; font-size: 10.5pt; color: #dbe9f7; }
+  .bande .site strong { color: #fff; font-size: 12pt; }
+
+  /* Page 2 */
+  .pourqui {
+    background: var(--fond);
+    border-radius: 4mm;
+    padding: 7mm 8mm;
+    margin-bottom: 9mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+  }
+  .pourqui h3 { color: var(--bleu); font-size: 13pt; }
+  .pourqui p { margin: 0; color: var(--marine); }
+  .cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 8mm; }
+  .carte { display: grid; grid-template-columns: 13mm 1fr; gap: 4mm; align-items: start; }
+  .pastille {
+    width: 13mm; height: 13mm;
+    border-radius: 50%;
+    background: var(--bleu);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pastille svg { width: 7mm; height: 7mm; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .carte p { font-size: 10.5pt; color: var(--gris); margin: 0; }
+  .temoin {
+    margin-top: 10mm;
+    display: grid;
+    grid-template-columns: 84mm 1fr;
+    gap: 8mm;
+    align-items: center;
+  }
+  .temoin .encadre {
+    border-left: 1.2mm solid var(--bleu);
+    padding: 2mm 0 2mm 6mm;
+  }
+  .temoin .encadre p { font-size: 11pt; margin: 0 0 2mm; }
+
+  /* Page 3 */
+  .capture.recadree { height: 74mm; object-fit: cover; object-position: top; }
+  .protections { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm; margin: 5mm 0 5mm; }
+  .protection { background: var(--fond); border-radius: 3mm; padding: 3.5mm 4mm; }
+  .protection h3 { font-size: 10.5pt; margin-bottom: 1mm; }
+  .protection p { font-size: 9.5pt; color: var(--gris); margin: 0; line-height: 1.4; }
+  .doute {
+    display: grid;
+    grid-template-columns: 74mm 1fr;
+    gap: 6mm;
+    align-items: center;
+    border: 0.5mm solid var(--marine);
+    border-radius: 4mm;
+    padding: 5mm;
+  }
+  .doute h3 { font-size: 14pt; }
+  .doute p { font-size: 10.5pt; margin: 0 0 2mm; }
+  .doute ul { margin: 0; padding-left: 5mm; font-size: 10pt; color: var(--gris); }
+
+  /* Page 4 */
+  .technicien { display: grid; grid-template-columns: 88mm 1fr; gap: 8mm; align-items: center; margin-bottom: 10mm; }
+  .technicien p { font-size: 10.5pt; }
+  .etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin: 5mm 0 9mm; }
+  .etape { background: var(--fond); border-radius: 3mm; padding: 5mm 4.5mm; }
+  .etape .num {
+    width: 9mm; height: 9mm; border-radius: 50%;
+    background: var(--bleu); color: #fff;
+    font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 12pt;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 3mm;
+  }
+  .etape h3 { font-size: 10.5pt; }
+  .etape p { font-size: 9.5pt; color: var(--gris); margin: 0; line-height: 1.4; }
+  .contact {
+    background: var(--marine);
+    color: #fff;
+    border-radius: 4mm;
+    padding: 7mm 8mm;
+    display: grid;
+    grid-template-columns: 30mm 1fr auto;
+    gap: 7mm;
+    align-items: center;
+  }
+  .contact img.photo { width: 30mm; height: 30mm; border-radius: 50%; border: 1mm solid #fff; object-fit: cover; }
+  .contact h3 { color: #fff; font-size: 14pt; margin-bottom: 1mm; }
+  .contact p { margin: 0; color: #dbe9f7; font-size: 10.5pt; }
+  .contact .numeros { text-align: right; }
+  .contact .numeros .grand { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 19pt; color: #fff; line-height: 1.2; }
+  .contact .numeros p { font-size: 10pt; }
+  .contact .logo-blanc { height: 16mm; margin-bottom: 2mm; }
+  .mentions { font-size: 8.5pt; color: var(--gris); margin-top: 5mm; }
+</style>
+</head>
+<body>
+
+<!-- Page 1 : couverture -->
+<section class="page couverture">
+  <div class="haut">
+    <img src="../source/ressources/logo-rectangle.png" alt="DIS21">
+    <span>Une solution DIS21<br>Maison-Atelier, Santenay</span>
+  </div>
+  <div class="titrage">
+    <h1>PC <span>Facile</span></h1>
+    <div class="accroche">L'ordinateur redevient simple et rassurant.</div>
+    <p class="intro">Un écran d'accueil clair, de grands boutons, Internet sans pièges, et votre technicien DIS21 à un clic.
+      PC Facile s'installe sur votre ordinateur actuel : vos photos, vos documents et vos habitudes restent.</p>
+  </div>
+  <div class="ecran">
+    <img class="capture" src="../captures/accueil.png" alt="L'écran d'accueil de PC Facile">
+  </div>
+  <div class="atouts">
+    <div class="atout">
+      <h3>De grands boutons</h3>
+      <p>Seulement ce qui vous sert, choisi avec vous : Internet, les mails, les photos, la famille.</p>
+    </div>
+    <div class="atout">
+      <h3>Internet protégé</h3>
+      <p>Publicités bloquées, cookies refusés pour vous, fausses alertes désamorcées.</p>
+    </div>
+    <div class="atout">
+      <h3>DIS21 à un clic</h3>
+      <p>Notre numéro en grand, et une demande de rappel qui arrive tout de suite chez nous.</p>
+    </div>
+  </div>
+  <div class="bande">
+    <div class="tel">03 80 26 70 21<small>Renseignements et installation</small></div>
+    <div class="site"><strong>www.dis21.fr</strong><br>L'expert informatique proche de vous</div>
+  </div>
+</section>
+
+<!-- Page 2 : pour qui, au quotidien -->
+<section class="page">
+  <h2>Un ordinateur qui ne fait plus peur</h2>
+  <p class="chapeau">Windows est puissant, mais il change souvent, ouvre des fenêtres partout et pose des questions
+    déroutantes. PC Facile met de l'ordre : un seul écran, toujours le même, avec ce dont vous avez besoin.</p>
+
+  <div class="pourqui">
+    <div>
+      <h3>Pour vous</h3>
+      <p>Vous vous perdez dans les fenêtres, vous avez peur de faire une bêtise, vous ne savez plus où sont vos photos ?
+        PC Facile vous montre le chemin, toujours au même endroit.</p>
+    </div>
+    <div>
+      <h3>Pour vos proches</h3>
+      <p>Moins d'appels inquiets, moins de risques d'arnaque, et un technicien de confiance qui connaît l'ordinateur
+        et peut aider rapidement.</p>
+    </div>
+  </div>
+
+  <div class="cartes">
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+      <div><h3>Vos boutons, rien de plus</h3><p>Internet, mes mails, mes photos, mes documents, la météo, la famille : nous choisissons ensemble ce qui vous sert.</p></div>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div><h3>Un seul clic, partout</h3><p>Pas de double-clic, pas de clic droit, pas de menu caché. Un double-clic par erreur n'ouvre pas deux fois la même chose.</p></div>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></div>
+      <div><h3>On ne se perd plus</h3><p>Un petit bouton « Accueil » reste toujours visible en haut de l'écran. Un clic, et vous retrouvez votre écran.</p></div>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6"/></svg></div>
+      <div><h3>Tout est lisible</h3><p>Grands caractères, couleurs franches, phrases simples. Trois tailles de texte au choix, et des pages Internet agrandies.</p></div>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/></svg></div>
+      <div><h3>Rien à casser</h3><p>Les réglages sont réservés à votre technicien. L'écran d'accueil ne se ferme pas par erreur.</p></div>
+    </div>
+    <div class="carte">
+      <div class="pastille"><svg viewBox="0 0 24 24"><path d="M7.5 6.5a8 8 0 1 0 9 0"/><path d="M12 3v8"/></svg></div>
+      <div><h3>Éteindre sans hésiter</h3><p>Une seule question, deux grands boutons : « Oui, éteindre » ou « Non, revenir ».</p></div>
+    </div>
+  </div>
+
+  <div class="temoin">
+    <img class="capture" src="../captures/eteindre.png" alt="Éteindre l'ordinateur">
+    <div class="encadre">
+      <p><strong>Vos affaires restent chez vous.</strong> PC Facile ne remplace pas votre ordinateur et ne déplace rien :
+        il se pose simplement par-dessus Windows, avec vos photos, vos documents et vos programmes habituels.</p>
+      <p>Et si un jour vous voulez retrouver le bureau Windows classique, votre technicien le remet en un instant.</p>
+    </div>
+  </div>
+
+  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>2</span></div>
+</section>
+
+<!-- Page 3 : Internet et J'ai un doute -->
+<section class="page">
+  <h2>Internet, en toute tranquillité</h2>
+  <p class="chapeau" style="margin-bottom:5mm">Internet s'ouvre directement dans PC Facile, en grand, sans onglets ni menus compliqués.
+    Toujours les mêmes boutons en haut, et le nom du site visité bien en vue, pour repérer un faux site.</p>
+
+  <img class="capture recadree" src="../captures/internet-meteo.png" alt="Internet dans PC Facile">
+
+  <div class="protections">
+    <div class="protection"><h3>Publicités bloquées</h3><p>Fini les publicités qui clignotent et les faux articles sponsorisés qui mènent aux arnaques.</p></div>
+    <div class="protection"><h3>Cookies refusés pour vous</h3><p>Les bandeaux « Accepter les cookies » sont refusés automatiquement. Rien n'est accepté à votre place.</p></div>
+    <div class="protection"><h3>Pas de fenêtres surgissantes</h3><p>Aucune page ne s'ouvre toute seule par-dessus celle que vous lisez.</p></div>
+    <div class="protection"><h3>Notifications refusées</h3><p>Les sites ne peuvent pas vous envoyer de faux messages d'alerte sur l'écran.</p></div>
+    <div class="protection"><h3>Téléchargements surveillés</h3><p>Un site ne peut pas vous faire installer un programme : il est bloqué, avec un message clair.</p></div>
+    <div class="protection"><h3>Toujours une sortie</h3><p>Même devant une fausse alerte en plein écran, les boutons de PC Facile restent visibles.</p></div>
+  </div>
+
+  <div class="doute">
+    <img class="capture" src="../captures/doute.png" alt="La page J'ai un doute">
+    <div>
+      <h3>Un doute ? Un bouton.</h3>
+      <p>Un message inquiétant, une alerte « votre ordinateur est bloqué », une demande de paiement ?
+        Le bouton <strong>J'ai un doute</strong> rassure et rappelle trois règles simples :</p>
+      <ul>
+        <li>ne donner aucun code ni numéro de carte ;</li>
+        <li>ne pas appeler le numéro d'une alerte ;</li>
+        <li>ne rien payer, ne rien installer.</li>
+      </ul>
+      <p style="margin-top:2mm">Puis il ferme la page inquiétante en un clic, ou prévient DIS21.</p>
+    </div>
+  </div>
+
+  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>3</span></div>
+</section>
+
+<!-- Page 4 : le technicien, la mise en place, le contact -->
+<section class="page">
+  <h2>Votre technicien, à un clic</h2>
+  <div class="technicien">
+    <img class="capture" src="../captures/appeler-dis21.png" alt="La page Appeler DIS21">
+    <div>
+      <p>Le bouton <strong>Appeler DIS21</strong> affiche notre numéro en grand, et notre numéro d'urgence.</p>
+      <p><strong>Être rappelé</strong> : vous laissez votre numéro et, si vous voulez, quelques mots.
+        Votre demande arrive tout de suite chez votre technicien, avec les références de votre ordinateur.</p>
+      <p><strong>Aide à distance</strong> : si elle est installée, votre technicien peut voir votre écran pour vous guider,
+        sans que vous ayez à vous déplacer.</p>
+    </div>
+  </div>
+
+  <h2 style="font-size:17pt">Comment ça se passe</h2>
+  <div class="etapes">
+    <div class="etape"><div class="num">1</div><h3>On en parle</h3><p>Vos habitudes, ce qui vous sert, ce qui vous gêne aujourd'hui.</p></div>
+    <div class="etape"><div class="num">2</div><h3>On installe</h3><p>Sur votre ordinateur actuel, sous Windows 10 ou 11. Rien n'est effacé.</p></div>
+    <div class="etape"><div class="num">3</div><h3>On règle avec vous</h3><p>Vos boutons, votre prénom à l'écran, la taille du texte, votre messagerie.</p></div>
+    <div class="etape"><div class="num">4</div><h3>On reste là</h3><p>Une question, un doute : un clic sur Appeler DIS21 et nous reprenons la main.</p></div>
+  </div>
+
+  <div class="contact">
+    <img class="photo" src="https://www.dis21.fr/wp-content/uploads/2025/04/Fabien-Sorez-Profil-HD-Corrige-150x150.jpg" alt="Fabien Sorez">
+    <div>
+      <h3>Fabien Sorez, DIS21</h3>
+      <p>Maison-Atelier, 38 Petite Rue<br>21590 Santenay<br>technicien@dis21.fr, www.dis21.fr</p>
+    </div>
+    <div class="numeros">
+      <div class="grand">03 80 26 70 21</div>
+      <p>Urgences : 07 56 88 08 08</p>
+    </div>
+  </div>
+  <p class="mentions">DIS21, SAS Digital Informatique Service 21, SIRET 980 180 111 00018. PC Facile fonctionne sur Windows 10 et Windows 11.
+    Les protections d'Internet s'appliquent aux pages ouvertes dans PC Facile.</p>
+
+  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>4</span></div>
+</section>
+
+</body>
+</html>
