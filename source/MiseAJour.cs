@@ -34,11 +34,12 @@ namespace Dis21.PcFacile
         // forcer : vérifier tout de suite (essais) ; toutes : ignorer la version en service (essais).
         public static void Lancer(bool forcer, bool toutes)
         {
-            if (Moteur.Racine == null || Moteur.DossierUblock == null) return;
             Thread fil = new Thread(delegate ()
             {
                 try
                 {
+                    Moteur.UblockPret.Wait();
+                    if (Moteur.Racine == null || Moteur.DossierUblock == null) return;
                     if (!forcer) Thread.Sleep(90000);   // laisser PC Facile démarrer tranquillement
                     Verifier(forcer, toutes);
                 }

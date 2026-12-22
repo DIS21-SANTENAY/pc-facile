@@ -1,10 +1,16 @@
 // PC Facile, par DIS21 : un écran d'accueil simple pour les personnes qui ont du mal avec l'ordinateur.
 //
 //   PcFacile.exe                       lancement normal
-//   PcFacile.exe --demo                démonstration : réglages fictifs, rien n'est ouvert, fermé,
-//                                      envoyé ni enregistré ; Alt+F4 ferme le programme
+//   PcFacile.exe --demo                démonstration : réglages, papiers et photos inventés ; rien n'est ouvert,
+//                                      fermé, imprimé, envoyé ni enregistré ; Alt+F4 ferme le programme
 //   PcFacile.exe --captures DOSSIER    enregistre une image de chaque écran dans DOSSIER, puis s'arrête
-//   PcFacile.exe --ouvrir ADRESSE      ouvre directement cette page dans Internet (essais, avec --demo)
+//                --format L H T        ... en L x H pixels, avec la taille de texte T (0, 1 ou 2)
+// Pour les essais, avec --demo :
+//   --ouvrir ADRESSE                   ouvre directement cette page dans Internet
+//   --sans-internet                    fait comme si la box était débranchée
+//   --messagerie IMAP SMTP             une fausse messagerie sur ce poste (127.0.0.1), à ces deux ports
+//   --dossier DOSSIER                  sans --demo aussi : réglages, carnet et compte rangés dans ce dossier
+//   --sans-ublock, --maj-ublock, --maj-ublock-tout   voir Moteur.cs et MiseAJour.cs
 
 using System;
 using System.Drawing;
@@ -19,42 +25,64 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Écran d'accueil simplifié, par DIS21")]
 [assembly: AssemblyCompany("DIS21")]
 [assembly: AssemblyCopyright("DIS21, Santenay")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace Dis21.PcFacile
 {
     static class Programme
     {
+        public const string Version = "3.0";
         public static bool Demo;
+        static FenetreAccueil accueil;
 
         [STAThread]
         static void Main(string[] args)
         {
+            Bibliotheques.Preparer();   // avant tout : les écrans des mails ont besoin de MailKit
+            Demarrer(args);
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void Demarrer(string[] args)
+        {
             string captures = null, ouvrir = null;
+            int largeur = 1600, hauteur = 900, taille = -1;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i].ToLowerInvariant();
                 if (a == "--demo") Demo = true;
                 else if (a == "--captures" && i + 1 < args.Length) { Demo = true; captures = args[++i]; }
                 else if (a == "--ouvrir" && i + 1 < args.Length) ouvrir = args[++i];
+                else if (a == "--sans-internet") Connexion.Coupee = true;
+                else if (a == "--dossier" && i + 1 < args.Length) Reglages.DossierEssai = Path.GetFullPath(args[++i]);
+                else if (a == "--messagerie" && i + 2 < args.Length) { CompteMail.Essai = new CompteMail(); CompteMail.Essai.PourEssai(int.Parse(args[++i]), int.Parse(args[++i])); }
+                else if (a == "--format" && i + 3 < args.Length) { largeur = int.Parse(args[++i]); hauteur = int.Parse(args[++i]); taille = int.Parse(args[++i]); }
             }
+
+            // Une erreur imprévue ne doit jamais montrer à la personne la fenêtre technique de Windows.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += delegate (object s, ThreadExceptionEventArgs e)
+            {
+                Journal.Noter("erreur : " + e.Exception);
+                if (accueil != null) accueil.ApresErreur();
+            };
+            AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e) { Journal.Noter("erreur fatale : " + e.ExceptionObject); };
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Reglages reglages = Demo ? Reglages.Demonstration() : Reglages.Charger();
 
-            if (captures != null) { Capturer(reglages, captures); return; }
-            Moteur.Preparer();
-            if (Array.IndexOf(args, "--sans-ublock") >= 0) Moteur.DossierUblock = null;   // essais de comparaison
-            // uBlock se met à jour seul une fois par semaine ; --maj-ublock vérifie tout de suite (essais),
-            // --maj-ublock-tout télécharge même une version plus ancienne que celle en service (essais).
-            if (reglages.BloqueurPub)
-                MiseAJourUblock.Lancer(Array.IndexOf(args, "--maj-ublock") >= 0 || Array.IndexOf(args, "--maj-ublock-tout") >= 0,
-                                       Array.IndexOf(args, "--maj-ublock-tout") >= 0);   // navigateur intégré : sinon, Internet s'ouvre dans le navigateur habituel
+            if (captures != null)
+            {
+                Exemples.Preparer();
+                Reglages fictifs = Reglages.Demonstration();
+                if (taille >= 0) fictifs.Taille = taille;
+                Capturer(fictifs, captures, largeur, hauteur);
+                return;
+            }
 
             // Une seule copie à la fois : relancer le programme ramène simplement l'accueil devant.
-            string nom = Demo ? "DIS21-PcFacile-Demo" : "DIS21-PcFacile";
+            string nom = Demo ? "DIS21-PcFacile-Demo" : Reglages.DossierEssai != null ? "DIS21-PcFacile-Essai" : "DIS21-PcFacile";
             bool premier;
             using (Mutex unique = new Mutex(true, @"Local\" + nom, out premier))
             {
@@ -63,9 +91,20 @@ namespace Dis21.PcFacile
                     try { EventWaitHandle.OpenExisting(@"Local\" + nom + "-Montrer").Set(); } catch { }
                     return;
                 }
+                if (Demo) Exemples.Preparer();
+                Reglages reglages = Demo ? Reglages.Demonstration() : Reglages.Charger();
+                if (taille >= 0 && Demo) reglages.Taille = taille;
+                Moteur.SansUblock = !reglages.BloqueurPub || Array.IndexOf(args, "--sans-ublock") >= 0;   // --sans-ublock : essais de comparaison
+                Moteur.Preparer();   // navigateur intégré : sinon, Internet s'ouvre dans le navigateur habituel
+                // uBlock se met à jour seul une fois par semaine ; --maj-ublock vérifie tout de suite (essais),
+                // --maj-ublock-tout télécharge même une version plus ancienne que celle en service (essais).
+                if (!Moteur.SansUblock)
+                    MiseAJourUblock.Lancer(Array.IndexOf(args, "--maj-ublock") >= 0 || Array.IndexOf(args, "--maj-ublock-tout") >= 0,
+                                           Array.IndexOf(args, "--maj-ublock-tout") >= 0);
+
                 using (EventWaitHandle signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\" + nom + "-Montrer"))
                 {
-                    FenetreAccueil accueil = new FenetreAccueil(reglages);
+                    accueil = new FenetreAccueil(reglages);
                     if (ouvrir != null) accueil.Shown += delegate { accueil.OuvrirAuDemarrage(ouvrir); };
                     Thread ecoute = new Thread(delegate ()
                     {
@@ -82,38 +121,93 @@ namespace Dis21.PcFacile
             }
         }
 
-        static void Capturer(Reglages reglages, string dossier)
+        static void Capturer(Reglages reglages, string dossier, int largeur, int hauteur)
         {
             Directory.CreateDirectory(dossier);
-            using (FenetreAccueil accueil = new FenetreAccueil(reglages))
+            // nom de l'image, état à préparer, page
+            object[][] ecrans = {
+                new object[] { "accueil", "", Page.Accueil },
+                new object[] { "accueil-lettre-ouverte", "ouvert", Page.Accueil },
+                new object[] { "mes-pages", "", Page.Depart },
+                new object[] { "internet", "", Page.Internet },
+                new object[] { "internet-coupe", "coupe", Page.Panne },
+                new object[] { "site-en-panne", "site", Page.Panne },
+                new object[] { "site-pas-sur", "certificat", Page.Panne },
+                new object[] { "message-d-un-site", "message", Page.Question },
+                new object[] { "quitter-une-page", "quitter", Page.Question },
+                new object[] { "papier-arrive", "papier", Page.Question },
+                new object[] { "mes-papiers", "", Page.Papiers },
+                new object[] { "mes-photos", "", Page.Photos },
+                new object[] { "photo", "", Page.Photo },
+                new object[] { "imprimer", "imprimer", Page.Question },
+                new object[] { "appeler-dis21", "", Page.Aide },
+                new object[] { "etre-rappele", "", Page.Rappel },
+                new object[] { "demande-partie", "envoye", Page.Rappel },
+                new object[] { "doute", "", Page.Doute },
+                new object[] { "doute-page-fermee", "ferme", Page.Doute },
+                new object[] { "eteindre", "", Page.Eteindre },
+                new object[] { "eteindre-lettre-ouverte", "ouvert", Page.Eteindre },
+                new object[] { "extinction", "", Page.Arret },
+                new object[] { "mes-mails", "courrier", Page.Courrier },
+                new object[] { "lire-un-mail", "mail", Page.Mail },
+                new object[] { "lien-dans-un-mail", "lien", Page.Question },
+                new object[] { "ecrire-un-mail", "ecrire", Page.Ecrire },
+                new object[] { "mail-parti", "mailparti", Page.Ecrire },
+                new object[] { "mon-carnet", "carnet", Page.Carnet },
+                new object[] { "choisir-dans-le-carnet", "choisir", Page.Carnet },
+                new object[] { "une-personne", "personne", Page.Personne },
+                new object[] { "ajouter-quelqu-un", "fiche", Page.Fiche },
+                new object[] { "aller-sur-windows", "windows", Page.Question },
+                new object[] { "apprendre", "", Page.Apprendre },
+                new object[] { "lecon-lire", "lecon:clavier:9", Page.Lecon },
+                new object[] { "lecon-geste", "lecon:souris:10", Page.Lecon },
+                new object[] { "lecon-ecrire", "lecon:clavier:10", Page.Lecon },
+                new object[] { "lecon-fenetre", "lecon:fenetres:3", Page.Lecon },
+                new object[] { "lecon-quiz", "lecon:arnaques:2", Page.Lecon },
+                new object[] { "lecon-quiz-reussi", "lecon:arnaques:3:reussie", Page.Lecon },
+                new object[] { "lecon-dans-windows", "lecon:fenetres:8", Page.Lecon } };
+            using (FenetreAccueil ecran = new FenetreAccueil(reglages))
             {
-                string[] noms = { "accueil", "internet", "appeler-dis21", "etre-rappele", "doute", "eteindre" };
-                Page[] pages = { Page.Accueil, Page.Internet, Page.Aide, Page.Rappel, Page.Doute, Page.Eteindre };
-                for (int i = 0; i < pages.Length; i++)
-                    using (Bitmap image = accueil.Photographier(pages[i], 1600, 900))
-                        image.Save(Path.Combine(dossier, noms[i] + ".png"), ImageFormat.Png);
-                using (Bitmap image = accueil.Photographier(Page.Accueil, 1280, 1024))
-                    image.Save(Path.Combine(dossier, "accueil-ecran-carre.png"), ImageFormat.Png);
-            }
-            using (FenetreReglages fenetre = new FenetreReglages(reglages))
-            {
-                // Affichée hors de l'écran, le temps de la photographier avec tous ses contrôles.
-                fenetre.StartPosition = FormStartPosition.Manual;
-                fenetre.Location = new Point(-5000, -5000);
-                fenetre.ShowInTaskbar = false;
-                fenetre.Show();
-                Application.DoEvents();
-                using (Bitmap image = new Bitmap(fenetre.Width, fenetre.Height))
+                ecran.PreparerCaptures();
+                foreach (object[] e in ecrans)
                 {
-                    fenetre.DrawToBitmap(image, new Rectangle(0, 0, fenetre.Width, fenetre.Height));
-                    image.Save(Path.Combine(dossier, "reglages.png"), ImageFormat.Png);
+                    ecran.PreparerEtat((string)e[1]);
+                    using (Bitmap image = ecran.Photographier((Page)e[2], largeur, hauteur))
+                        image.Save(Path.Combine(dossier, e[0] + ".png"), ImageFormat.Png);
                 }
+                ecran.PreparerEtat("");
+                using (Bitmap image = ecran.PhotographierGuide("fenetres", 8)) image.Save(Path.Combine(dossier, "guide-windows.png"), ImageFormat.Png);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "--toutes-les-lecons") >= 0)   // relecture des 99 étapes
+                    foreach (ModuleLecon m in Lecons.Modules)
+                        for (int n = 1; n <= m.etapes.Count; n++)
+                        {
+                            ecran.PreparerEtat("lecon:" + m.id + ":" + n);
+                            using (Bitmap image = ecran.Photographier(Page.Lecon, largeur, hauteur)) image.Save(Path.Combine(dossier, "lecon-" + m.id + "-" + n.ToString("00") + ".png"), ImageFormat.Png);
+                        }
             }
+            using (FenetreReglages fenetre = new FenetreReglages(reglages)) Photographier(fenetre, Path.Combine(dossier, "reglages.png"));
+            using (FenetreCompte fenetre = new FenetreCompte("Françoise Exemple")) Photographier(fenetre, Path.Combine(dossier, "reglages-messagerie.png"));
+            using (FenetrePages fenetre = new FenetrePages()) Photographier(fenetre, Path.Combine(dossier, "reglages-pages.png"));
             using (BoutonAccueil bouton = new BoutonAccueil(null))
             using (Bitmap image = new Bitmap(bouton.Width, bouton.Height))
             {
                 bouton.DrawToBitmap(image, new Rectangle(0, 0, bouton.Width, bouton.Height));
                 image.Save(Path.Combine(dossier, "bouton-accueil.png"), ImageFormat.Png);
+            }
+        }
+
+        // Fenêtre classique : affichée hors de l'écran, le temps de la photographier avec tous ses contrôles.
+        static void Photographier(Form fenetre, string fichier)
+        {
+            fenetre.StartPosition = FormStartPosition.Manual;
+            fenetre.Location = new Point(-5000, -5000);
+            fenetre.ShowInTaskbar = false;
+            fenetre.Show();
+            Application.DoEvents();
+            using (Bitmap image = new Bitmap(fenetre.Width, fenetre.Height))
+            {
+                fenetre.DrawToBitmap(image, new Rectangle(0, 0, fenetre.Width, fenetre.Height));
+                image.Save(fichier, ImageFormat.Png);
             }
         }
     }

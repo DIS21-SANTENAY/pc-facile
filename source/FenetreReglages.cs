@@ -69,7 +69,7 @@ namespace Dis21.PcFacile
 
             Etiquette("Boutons de l'accueil (dans l'ordre d'affichage)", 20, y);
             y += 24;
-            tuiles.SetBounds(20, y, 880, 206);
+            tuiles.SetBounds(20, y, 880, 184);
             tuiles.AllowUserToAddRows = false;
             tuiles.AllowUserToResizeRows = false;
             tuiles.RowHeadersVisible = false;
@@ -86,7 +86,7 @@ namespace Dis21.PcFacile
             tuiles.DataError += delegate (object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };
             Controls.Add(tuiles);
 
-            y += 212;
+            y += 190;
             int bx = 20;
             Bouton("Ajouter", bx, y, delegate { int i = tuiles.Rows.Add(true, "Nouveau bouton", "etoile", "https://"); Choisir(i); });
             Bouton("Supprimer", bx += 124, y, delegate { if (Ligne() >= 0) tuiles.Rows.RemoveAt(Ligne()); });
@@ -97,15 +97,38 @@ namespace Dis21.PcFacile
             Bouton("Essayer", bx += 124, y, Essayer);
             y += 36;
 
+            // Mes mails : c'est maintenant, pendant que le technicien est là, qu'il faut savoir ce qui s'ouvrira.
+            string messagerie = Actions.MessagerieAuto();
+            Label mails = new Label();
+            Action dire = delegate
+            {
+            CompteMail compte = CompteMail.Charger();
+            mails.Text = compte != null ? "Mes mails s'ouvre dans PC Facile : " + compte.Adresse + "." : messagerie != null ? "Mes mails (mail:auto) ouvrira : " + Actions.NomMessagerie(messagerie) + "."
+                : "Aucune messagerie sur ce poste : réglez-la avec le bouton Messagerie, à droite.";
+            mails.ForeColor = compte != null || messagerie != null ? Marque.Vert : Marque.Rouge;
+            };
+            dire();
+            mails.SetBounds(20, y + 4, 600, 22);
+            Button reglerMails = new Button();
+            reglerMails.Text = "Messagerie...";
+            reglerMails.SetBounds(638, y, 128, 30);
+            reglerMails.Click += delegate { using (FenetreCompte f = new FenetreCompte(client.Text.Trim())) f.ShowDialog(this); dire(); };
+            Button pages = new Button();
+            pages.Text = "Pages d'Internet...";
+            pages.SetBounds(772, y, 128, 30);
+            pages.Click += delegate { using (FenetrePages f = new FenetrePages()) f.ShowDialog(this); };
+            Controls.AddRange(new Control[] { mails, reglerMails, pages });
+            y += 32;
+
             Label aideCible = new Label();
-            aideCible.Text = "Ce qui s'ouvre : une adresse web (https://..., ouverte dans PC Facile ; externe:https://... pour le navigateur habituel), dossier:Images, dossier:Documents, dossier:Musique, "
-                           + "mail:auto (Thunderbird, Outlook ou le courrier de Windows), whatsapp:, ou le chemin d'un programme.";
+            aideCible.Text = "Ce qui s'ouvre : internet: (Mes pages), une adresse web, dossier:Documents (Mes papiers), dossier:Images (Mes photos), dossier:Musique, "
+                           + "mail:auto (Mes mails), carnet:, apprendre:, windows:, whatsapp:, ou le chemin d'un programme. Avec externe: devant, hors de PC Facile.";
             aideCible.ForeColor = Marque.Gris;
-            aideCible.SetBounds(20, y, 880, 36);
+            aideCible.SetBounds(20, y, 880, 38);
             Controls.Add(aideCible);
             y += 40;
 
-            Etiquette("Aide à distance : programme ou adresse ouvert par le bouton « Ouvrir l'aide » (vide : pas de bouton)", 20, y);
+            Etiquette("Aide à distance : programme ou adresse ouvert par le bouton « Montrer mon écran » (vide : pas de bouton)", 20, y);
             aide.SetBounds(20, y + 22, 740, 26);
             Bouton("Parcourir...", 772, y + 20, delegate
             {
@@ -182,6 +205,14 @@ namespace Dis21.PcFacile
 
         void Enregistrer()
         {
+            if (!Garder()) return;
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        // Enregistre ce qui est saisi. Faux si le fichier n'a pas pu être écrit.
+        bool Garder()
+        {
             tuiles.EndEdit();
             reglages.Prenom = prenom.Text.Trim();
             reglages.NomClient = client.Text.Trim();
@@ -212,11 +243,10 @@ namespace Dis21.PcFacile
                 if (!reglages.Enregistrer())
                 {
                     MessageBox.Show(this, "Les réglages n'ont pas pu être enregistrés dans " + Reglages.Fichier + ".", "PC Facile", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    return false;
                 }
             }
-            DialogResult = DialogResult.OK;
-            Close();
+            return true;
         }
 
         void Installer()
@@ -226,6 +256,10 @@ namespace Dis21.PcFacile
                 MessageBox.Show(this, "Mode démonstration : rien n'est installé.", "PC Facile");
                 return;
             }
+            if (prenom.Text.Trim().Length == 0 || telephone.Text.Trim().Length == 0)
+                if (MessageBox.Show(this, "Prénom ou téléphone vide : DIS21 ne saura pas bien qui demande à être rappelé.\n\nInstaller quand même ?", "PC Facile",
+                                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (!Garder()) return;   // installer sans enregistrer perdrait tout ce qui vient d'être saisi
             try
             {
                 string chemin = Actions.Installer();

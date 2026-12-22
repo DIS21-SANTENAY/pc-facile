@@ -7,6 +7,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 
 namespace Dis21.PcFacile
 {
@@ -15,7 +16,8 @@ namespace Dis21.PcFacile
         public const string Version = "1.0.4314.35";
         // uBlock Origin Lite (extension GPL 3, rangée telle quelle dans le programme : source/ublock).
         public const string VersionUblock = "2026.1127.1828";
-        public static bool Pret;
+        public static bool Pret, SansUblock;
+        public static Task UblockPret = Task.FromResult(0);
         public static string DossierUblock;   // null si l'extension n'a pas pu être préparée
         static string dossier;
 
@@ -55,7 +57,9 @@ namespace Dis21.PcFacile
                     return File.Exists(chemin) ? Assembly.LoadFrom(chemin) : null;
                 };
                 Pret = Verifier(dossier);
-                if (Pret) PreparerUblock(racine);
+                // En arrière-plan : décompresser uBlock prend plusieurs secondes au premier lancement, et
+                // l'accueil doit s'afficher tout de suite. Le navigateur attend cette tâche s'il est ouvert avant.
+                if (Pret && !SansUblock) UblockPret = Task.Run(delegate { PreparerUblock(racine); });
             }
             catch { Pret = false; }
         }

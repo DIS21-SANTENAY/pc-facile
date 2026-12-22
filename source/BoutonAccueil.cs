@@ -35,7 +35,9 @@ namespace Dis21.PcFacile
         {
             Size = new Size((int)(214 * k), (int)(54 * k));
             Rectangle zone = Screen.PrimaryScreen.WorkingArea;
-            Location = new Point(zone.X + (zone.Width - Width) / 2, zone.Y);
+            // À droite du milieu : le milieu de la barre de titre porte la recherche d'Outlook et de Word, la
+            // gauche les onglets des navigateurs, l'extrême droite les boutons de la fenêtre.
+            Location = new Point(zone.X + (int)(zone.Width * 0.70f) - Width / 2, zone.Y);
             // Coins arrondis en bas seulement : le bouton « pend » du haut de l'écran.
             using (GraphicsPath forme = new GraphicsPath())
             {

@@ -155,6 +155,26 @@ namespace Dis21
             return police;
         }
 
+        // Windows coupe « double-cliquer » avant son trait d'union : ces lignes sont donc coupées ici, aux espaces.
+        public static string Lier(Graphics g, string texte, Font f, float largeur)
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(texte ?? "", @"\p{L}-\p{L}")) return texte;
+            System.Text.StringBuilder tout = new System.Text.StringBuilder();
+            foreach (string paragraphe in texte.Replace("\r\n", "\n").Split('\n'))
+            {
+                if (tout.Length > 0) tout.Append('\n');
+                string ligne = "";
+                foreach (string mot in paragraphe.Split(' '))
+                {
+                    string essai = ligne.Length == 0 ? mot : ligne + " " + mot;
+                    if (ligne.Length > 0 && g.MeasureString(essai, f).Width > largeur) { tout.Append(ligne).Append('\n'); ligne = mot; }
+                    else ligne = essai;
+                }
+                tout.Append(ligne);
+            }
+            return tout.ToString();
+        }
+
         // Demi-pixel près : évite de créer une police pour chaque taille calculée.
         static float Arrondir(float pixels)
         {

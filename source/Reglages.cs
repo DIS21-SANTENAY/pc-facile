@@ -42,11 +42,14 @@ namespace Dis21.PcFacile
         public int ZoomInternet = 125;         // taille des pages web, en pourcentage
         public bool BloqueurPub = true;        // publicités bloquées dans le navigateur intégré
         public bool RefusCookies = true;       // bandeaux de cookies refusés automatiquement
+        public int VersionReglages = 3;        // lu à 0 dans un fichier d'avant la version 3
         public List<Tuile> Tuiles = new List<Tuile>();
+
+        public static string DossierEssai;     // --dossier : réglages rangés ailleurs, pour les essais
 
         public static string Dossier
         {
-            get { return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DIS21"), "PC Facile"); }
+            get { return DossierEssai ?? Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DIS21"), "PC Facile"); }
         }
 
         public static string Fichier
@@ -63,12 +66,14 @@ namespace Dis21.PcFacile
         public static Reglages ParDefaut()
         {
             Reglages r = new Reglages();
-            r.Tuiles.Add(new Tuile(true, "Internet", "internet", "https://www.google.fr"));
+            r.Tuiles.Add(new Tuile(true, "Internet", "internet", "internet:"));
             r.Tuiles.Add(new Tuile(true, "Mes mails", "mail", "mail:auto"));
             r.Tuiles.Add(new Tuile(true, "Mes photos", "photos", "dossier:Images"));
-            r.Tuiles.Add(new Tuile(true, "Mes documents", "documents", "dossier:Documents"));
+            r.Tuiles.Add(new Tuile(true, "Mes papiers", "documents", "dossier:Documents"));
             r.Tuiles.Add(new Tuile(Actions.WhatsAppPresent(), "Ma famille", "visio", "whatsapp:"));
             r.Tuiles.Add(new Tuile(true, "La météo", "meteo", "https://meteofrance.com"));
+            r.Tuiles.Add(new Tuile(true, "Apprendre", "livre", "apprendre:"));
+            r.Tuiles.Add(new Tuile(false, "Mon carnet", "carnet", "carnet:"));
             r.Tuiles.Add(new Tuile(false, "Les actualités", "actualites", "https://www.francetvinfo.fr"));
             r.Tuiles.Add(new Tuile(false, "Ma musique", "musique", "dossier:Musique"));
             return r;
@@ -78,9 +83,9 @@ namespace Dis21.PcFacile
         public static Reglages Demonstration()
         {
             Reglages r = ParDefaut();
-            r.Prenom = "Marie";
-            r.NomClient = "Marie Exemple";
-            foreach (Tuile t in r.Tuiles) if (t.Icone == "visio") t.Visible = true;
+            r.Prenom = "Françoise";
+            r.NomClient = "Françoise Exemple";
+            foreach (Tuile t in r.Tuiles) if (t.Icone == "visio" || t.Icone == "carnet") t.Visible = true;
             return r;
         }
 
@@ -100,7 +105,46 @@ namespace Dis21.PcFacile
                 return neufs;
             }
             Reglages r = Lire(fichier);
-            return r ?? ParDefaut();
+            if (r != null && r.Tuiles.Count > 0) { r.Completer(); return r; }
+            // Fichier abîmé (coupure de courant pendant l'écriture) : la copie d'avant, sinon les boutons d'office.
+            Journal.Noter("réglages illisibles ou vides, reprise de la copie de secours");
+            Reglages secours = File.Exists(fichier + ".bak") ? Lire(fichier + ".bak") : null;
+            if (secours != null && secours.Tuiles.Count > 0) { secours.Enregistrer(); return secours; }
+            Reglages office = ParDefaut();
+            if (r != null) { office.Prenom = r.Prenom; office.NomClient = r.NomClient; office.TelephoneClient = r.TelephoneClient; office.EmpreinteCode = r.EmpreinteCode; }
+            return office;
+        }
+
+        // Un poste réglé avant la version 3 reçoit une fois le bouton Apprendre, montré s'il reste de la place.
+        // Le technicien peut ensuite l'enlever : il ne reviendra pas.
+        void Completer()
+        {
+            if (VersionReglages >= 3) return;
+            VersionReglages = 3;
+            if (!Tuiles.Exists(delegate (Tuile t) { return t.Cible.Trim().ToLowerInvariant() == "apprendre:"; }))
+                Tuiles.Add(new Tuile(Tuiles.FindAll(delegate (Tuile t) { return t.Visible; }).Count < 8, "Apprendre", "livre", "apprendre:"));
+            Enregistrer();
+        }
+
+        // Écrit d'abord à côté, puis remplace d'un coup en gardant l'ancien fichier en .bak : une coupure
+        // de courant ne peut pas laisser un fichier à moitié écrit.
+        public static bool EcrireSurement(string fichier, string texte)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(fichier));
+                string neuf = fichier + ".tmp";
+                using (FileStream flux = new FileStream(neuf, FileMode.Create, FileAccess.Write))
+                {
+                    byte[] octets = new UTF8Encoding(false).GetBytes(texte);
+                    flux.Write(octets, 0, octets.Length);
+                    flux.Flush(true);
+                }
+                if (File.Exists(fichier)) File.Replace(neuf, fichier, fichier + ".bak");
+                else File.Move(neuf, fichier);
+                return true;
+            }
+            catch (Exception ex) { Journal.Noter("écriture impossible de " + Path.GetFileName(fichier) + " : " + ex.Message); return false; }
         }
 
         static Reglages Lire(string fichier)
@@ -108,6 +152,7 @@ namespace Dis21.PcFacile
             try
             {
                 Reglages r = new Reglages();
+                r.VersionReglages = 0;
                 foreach (string brute in File.ReadAllLines(fichier, Encoding.UTF8))
                 {
                     string ligne = brute.Trim().TrimStart('﻿');
@@ -128,6 +173,7 @@ namespace Dis21.PcFacile
                         case "zoom_internet": int zoom; if (int.TryParse(valeur, out zoom)) r.ZoomInternet = Math.Max(80, Math.Min(250, zoom)); break;
                         case "bloqueur_pub": r.BloqueurPub = Oui(valeur); break;
                         case "refus_cookies": r.RefusCookies = Oui(valeur); break;
+                        case "version": int.TryParse(valeur, out r.VersionReglages); break;
                         case "tuile":
                             string[] parts = valeur.Split(new char[] { '|' }, 4);
                             if (parts.Length == 4) r.Tuiles.Add(new Tuile(Oui(parts[0]), parts[1].Trim(), parts[2].Trim(), parts[3].Trim()));
@@ -148,12 +194,11 @@ namespace Dis21.PcFacile
         public bool Enregistrer()
         {
             if (Programme.Demo) return true;   // le mode démonstration ne touche pas au poste
-            try
             {
                 StringBuilder t = new StringBuilder();
                 t.AppendLine("# Réglages de PC Facile (DIS21). Modifiables depuis le programme : appui long sur le logo, ou Ctrl+Maj+F12.");
                 t.AppendLine("# Boutons : tuile=oui ou non|libellé|icône|cible");
-                t.AppendLine("# Cibles : adresse web (ouverte dans PC Facile ; externe:https://... pour le navigateur habituel), dossier:Images, dossier:Documents, mail:auto, whatsapp:, chemin d'un programme.");
+                t.AppendLine("# Cibles : internet: (Mes pages), adresse web (ouverte dans PC Facile ; externe:https://... pour le navigateur habituel), dossier:Documents (Mes papiers), dossier:Images (Mes photos), externe:dossier:Images (Explorateur de Windows), mail:auto (Mes mails), carnet: (Mon carnet), apprendre: (les leçons), windows: (aller sur Windows), whatsapp:, chemin d'un programme.");
                 t.AppendLine("prenom=" + Prenom);
                 t.AppendLine("client=" + NomClient);
                 t.AppendLine("telephone=" + TelephoneClient);
@@ -164,13 +209,11 @@ namespace Dis21.PcFacile
                 t.AppendLine("zoom_internet=" + ZoomInternet);
                 t.AppendLine("bloqueur_pub=" + (BloqueurPub ? "oui" : "non"));
                 t.AppendLine("refus_cookies=" + (RefusCookies ? "oui" : "non"));
+                t.AppendLine("version=" + Math.Max(3, VersionReglages));
                 foreach (Tuile tuile in Tuiles)
                     t.AppendLine("tuile=" + (tuile.Visible ? "oui" : "non") + "|" + tuile.Libelle.Replace("|", " ") + "|" + tuile.Icone + "|" + tuile.Cible);
-                Directory.CreateDirectory(Dossier);
-                File.WriteAllText(Fichier, t.ToString(), new UTF8Encoding(false));
-                return true;
+                return EcrireSurement(Fichier, t.ToString());
             }
-            catch { return false; }
         }
 
         public bool CodeValide(string code)

@@ -157,7 +157,12 @@
   .doute p { font-size: 10.5pt; margin: 0 0 2mm; }
   .doute ul { margin: 0; padding-left: 5mm; font-size: 10pt; color: var(--gris); }
 
-  /* Page 4 */
+  /* Page mails et leçons */
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 5mm; }
+  .deux h3 { margin-top: 3mm; }
+  .deux p { font-size: 10.5pt; color: var(--gris); margin: 0; }
+
+  /* Dernière page */
   .technicien { display: grid; grid-template-columns: 88mm 1fr; gap: 8mm; align-items: center; margin-bottom: 10mm; }
   .technicien p { font-size: 10.5pt; }
   .etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin: 5mm 0 9mm; }
@@ -202,7 +207,7 @@
   <div class="titrage">
     <h1>PC <span>Facile</span></h1>
     <div class="accroche">L'ordinateur redevient simple et rassurant.</div>
-    <p class="intro">Un écran d'accueil clair, de grands boutons, Internet sans pièges, et votre technicien DIS21 à un clic.
+    <p class="intro">Un écran d'accueil clair, de grands boutons, vos mails, Internet sans pièges, et votre technicien DIS21 à un clic.
       PC Facile s'installe sur votre ordinateur actuel : vos photos, vos documents et vos habitudes restent.</p>
   </div>
   <div class="ecran">
@@ -214,8 +219,8 @@
       <p>Seulement ce qui vous sert, choisi avec vous : Internet, les mails, les photos, la famille.</p>
     </div>
     <div class="atout">
-      <h3>Internet protégé</h3>
-      <p>Publicités bloquées, cookies refusés pour vous, fausses alertes désamorcées.</p>
+      <h3>Mails et Internet protégés</h3>
+      <p>Publicités bloquées, cookies refusés pour vous, liens vérifiés avec vous, fausses alertes désamorcées.</p>
     </div>
     <div class="atout">
       <h3>DIS21 à un clic</h3>
@@ -250,7 +255,7 @@
   <div class="cartes">
     <div class="carte">
       <div class="pastille"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-      <div><h3>Vos boutons, rien de plus</h3><p>Internet, mes mails, mes photos, mes documents, la météo, la famille : nous choisissons ensemble ce qui vous sert.</p></div>
+      <div><h3>Vos boutons, rien de plus</h3><p>Internet, mes mails, mes photos, mes papiers, la météo, la famille : nous choisissons ensemble ce qui vous sert.</p></div>
     </div>
     <div class="carte">
       <div class="pastille"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
@@ -279,14 +284,36 @@
     <div class="encadre">
       <p><strong>Vos affaires restent chez vous.</strong> PC Facile ne remplace pas votre ordinateur et ne déplace rien :
         il se pose simplement par-dessus Windows, avec vos photos, vos documents et vos programmes habituels.</p>
-      <p>Et si un jour vous voulez retrouver le bureau Windows classique, votre technicien le remet en un instant.</p>
+      <p>Envie d'aller sur Windows ? Un petit bouton discret vous y emmène, et le bouton Accueil vous ramène.</p>
     </div>
   </div>
 
   <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>2</span></div>
 </section>
 
-<!-- Page 3 : Internet et J'ai un doute -->
+<!-- Page 3 : les mails, le carnet et les leçons -->
+<section class="page">
+  <h2>Vos mails, et le goût d'apprendre</h2>
+  <p class="chapeau" style="margin-bottom:5mm">Lire, répondre, envoyer une photo : tout se fait dans PC Facile, avec de grands boutons
+    et des mots de tous les jours. Un mail commencé n'est jamais perdu.</p>
+
+  <div class="deux">
+    <div><img class="capture" src="../captures/mes-mails.png" alt="Mes mails"><h3>Mes mails</h3><p>Les nouveaux d'un coup d'œil. Avant d'ouvrir un lien, PC Facile vous montre où il mène.</p></div>
+    <div><img class="capture" src="../captures/mon-carnet.png" alt="Mon carnet"><h3>Mon carnet</h3><p>Vos proches, leur adresse et leur numéro en grand. Pour écrire à Lucie, tapez Lucie.</p></div>
+  </div>
+
+  <h2 style="font-size:17pt;margin-top:7mm">Neuf petites leçons pour apprivoiser Windows</h2>
+  <p style="max-width:172mm">La souris, le clavier, les fenêtres, les dossiers, écrire une lettre, Internet, les arnaques, les mots de passe...
+    On s'entraîne sans rien risquer, puis on essaie dans le vrai Windows, un petit panneau à ses côtés. On s'arrête et on reprend quand on veut.</p>
+  <div class="deux">
+    <div><img class="capture" src="../captures/apprendre.png" alt="Les leçons"><h3>À votre rythme</h3><p>Quelques minutes par leçon, à refaire autant de fois qu'il vous plaît. Rien n'est noté.</p></div>
+    <div><img class="capture" src="../captures/lecon-quiz-reussi.png" alt="Une question sur les arnaques"><h3>Des situations vraies</h3><p>Le faux conseiller, le colis bloqué, l'alerte qui fait peur&nbsp;: on s'exerce avant que cela arrive.</p></div>
+  </div>
+
+  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>3</span></div>
+</section>
+
+<!-- Page 4 : Internet et J'ai un doute -->
 <section class="page">
   <h2>Internet, en toute tranquillité</h2>
   <p class="chapeau" style="margin-bottom:5mm">Internet s'ouvre directement dans PC Facile, en grand, sans onglets ni menus compliqués.
@@ -318,17 +345,17 @@
     </div>
   </div>
 
-  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>3</span></div>
+  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>4</span></div>
 </section>
 
-<!-- Page 4 : le technicien, la mise en place, le contact -->
+<!-- Page 5 : le technicien, la mise en place, le contact -->
 <section class="page">
   <h2>Votre technicien, à un clic</h2>
   <div class="technicien">
     <img class="capture" src="../captures/appeler-dis21.png" alt="La page Appeler DIS21">
     <div>
       <p>Le bouton <strong>Appeler DIS21</strong> affiche notre numéro en grand, et notre numéro d'urgence.</p>
-      <p><strong>Être rappelé</strong> : vous laissez votre numéro et, si vous voulez, quelques mots.
+      <p><strong>Me faire rappeler</strong> : vous laissez votre numéro et, si vous voulez, quelques mots.
         Votre demande arrive tout de suite chez votre technicien, avec les références de votre ordinateur.</p>
       <p><strong>Aide à distance</strong> : si elle est installée, votre technicien peut voir votre écran pour vous guider,
         sans que vous ayez à vous déplacer.</p>
@@ -357,7 +384,7 @@
   <p class="mentions">DIS21, SAS Digital Informatique Service 21, SIRET 980 180 111 00018. PC Facile fonctionne sur Windows 10 et Windows 11.
     Les protections d'Internet s'appliquent aux pages ouvertes dans PC Facile.</p>
 
-  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>4</span></div>
+  <div class="pied"><span><strong>PC Facile</strong>, une solution DIS21</span><span>5</span></div>
 </section>
 
 </body>

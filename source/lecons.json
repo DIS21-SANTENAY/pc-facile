@@ -1,0 +1,1032 @@
+[
+ {
+  "id": "souris",
+  "titre": "La souris",
+  "sousTitre": "Cliquer, ouvrir, descendre et déplacer",
+  "icone": "souris",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Le clic, un seul appui",
+    "texte": "La souris commande une petite flèche à l'écran : le pointeur. Déplacez la souris sur la table, la flèche suit. Pour cliquer, amenez la flèche sur ce qui vous intéresse, appuyez une fois sur le bouton gauche de la souris, puis relâchez.",
+    "dessin": "souris-gauche"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : cinq ronds",
+    "texte": "Amenez la pointe de la flèche sur le rond, puis cliquez une fois avec le bouton gauche. Il y en a cinq, l'un après l'autre. Prenez votre temps.",
+    "exercice": "clic",
+    "aide": "Arrêtez d'abord la flèche sur le rond, puis appuyez sans bouger la main. Sur un ordinateur portable sans souris, servez-vous du pavé tactile, le carré lisse sous le clavier : un doigt dessus déplace la flèche, un appui en bas à gauche fait le clic.",
+    "bravo": "Cinq sur cinq : vous savez viser et cliquer."
+   },
+   {
+    "type": "lire",
+    "titre": "Le double-clic, pour ouvrir",
+    "texte": "Un dossier est une pochette où l'on range des photos ou des lettres. Pour l'ouvrir, cliquez deux fois de suite, assez vite, sans bouger la souris : c'est le double-clic. Un bouton dessiné à l'écran, lui, ne demande qu'un seul clic.",
+    "dessin": "souris-gauche"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : ouvrez trois dossiers",
+    "texte": "Placez la flèche sur un dossier et cliquez deux fois de suite avec le bouton gauche, comme on frappe deux petits coups à une porte. Ouvrez ainsi les trois dossiers.",
+    "exercice": "double-clic",
+    "aide": "Si le dossier ne s'ouvre pas, les deux clics étaient sans doute trop espacés, ou la souris a bougé entre les deux. Posez bien la main sur la table et recommencez, autant de fois que vous voulez.",
+    "bravo": "Les trois dossiers sont ouverts : le double-clic est à vous."
+   },
+   {
+    "type": "quiz",
+    "titre": "Une fois ou deux fois ?",
+    "texte": "Un dossier nommé Photos se trouve sur le Bureau, le grand écran de départ de Windows. Vous cliquez une fois dessus : il change de couleur, mais ne s'ouvre pas. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "J'attends, il va finir par s'ouvrir",
+      "juste": false,
+      "explication": "L'idée se comprend, mais l'ordinateur attend lui aussi. Votre clic a seulement choisi le dossier. Faites deux clics rapprochés et il s'ouvrira."
+     },
+     {
+      "texte": "Je double-clique sur le dossier",
+      "juste": true,
+      "explication": "Oui. Le premier clic avait seulement choisi le dossier. Deux clics rapprochés l'ouvrent."
+     },
+     {
+      "texte": "J'ai abîmé quelque chose, je ne fais plus rien",
+      "juste": false,
+      "explication": "Rassurez-vous, rien n'est abîmé. La couleur veut seulement dire que le dossier est choisi. Pour l'ouvrir, faites deux clics rapprochés dessus."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Le clic droit, pour voir les choix",
+    "texte": "Le bouton droit de la souris ouvre un menu : une petite liste de choses à faire, comme la carte au restaurant. L'ouvrir ne change rien. Pour le refermer sans rien choisir, cliquez dans un endroit vide avec le bouton gauche.",
+    "dessin": "souris-droite"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : ouvrez un petit menu",
+    "texte": "Placez la flèche sur le dessin et cliquez une fois avec le bouton droit. Un petit menu apparaît. Cliquez ensuite sur une ligne de ce menu, cette fois avec le bouton gauche.",
+    "exercice": "clic-droit",
+    "aide": "Le bouton droit montre le menu, le bouton gauche choisit dedans. Si le menu disparaît, refaites simplement un clic droit sur le dessin. Sur un pavé tactile, le clic droit se fait en appuyant en bas à droite.",
+    "bravo": "Vous savez ouvrir un menu et y choisir une ligne."
+   },
+   {
+    "type": "geste",
+    "titre": "La molette, pour descendre",
+    "texte": "La molette est la petite roue entre les deux boutons de la souris. Placez la flèche sur la page, puis tournez la roue vers vous avec l'index, doucement, jusqu'en bas de la page.",
+    "dessin": "souris-molette",
+    "exercice": "molette",
+    "aide": "Faites rouler la roue sans appuyer dessus. Vers vous, on descend dans la page ; dans l'autre sens, on remonte. Sur un pavé tactile, faites avancer deux doigts ensemble vers le haut, ou vers le bas si la page ne descend pas.",
+    "bravo": "Vous voilà en bas : vous savez parcourir une longue page."
+   },
+   {
+    "type": "lire",
+    "titre": "Glisser, pour déplacer",
+    "texte": "Pour déplacer une photo, placez la flèche dessus, appuyez sur le bouton gauche et gardez-le enfoncé. Avancez la souris jusqu'à l'endroit voulu, puis relâchez. Cela s'appelle glisser, comme pousser une assiette sur la table sans la lâcher.",
+    "dessin": "souris-glisser"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : rangez trois photos",
+    "texte": "Glissez les trois photos dans le dossier, une par une. Gardez le bouton gauche enfoncé pendant tout le trajet, et relâchez quand la photo est sur le dossier.",
+    "exercice": "glisser",
+    "aide": "Si la photo s'arrête en chemin, le bouton a été relâché trop tôt : reprenez-la, rien n'est perdu. Si la place manque sur la table, gardez le bouton enfoncé, soulevez la souris et reposez-la plus loin. Sur un pavé tactile, un doigt appuie en bas à gauche pendant qu'un autre déplace.",
+    "bravo": "Les trois photos sont rangées : vous savez glisser."
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire",
+    "texte": "Vous savez cliquer une fois sur un bouton, et deux fois sur un dossier pour l'ouvrir. Vous savez ouvrir un menu avec le bouton droit et descendre une page avec la molette. Vous savez aussi glisser une photo dans un dossier.",
+    "dessin": "aucun"
+   }
+  ]
+ },
+ {
+  "id": "clavier",
+  "titre": "Le clavier",
+  "sousTitre": "Écrire, corriger, faire une majuscule et l'arobase",
+  "icone": "clavier",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Des touches et une longue barre",
+    "texte": "Un appui bref sur une touche écrit une lettre. Si votre doigt reste dessus, la lettre se répète : cela arrive à tout le monde. Entre deux mots, appuyez sur la longue barre en bas du clavier, la barre d'espace.",
+    "dessin": "clavier-espace"
+   },
+   {
+    "type": "lire",
+    "titre": "Effacer une lettre de trop",
+    "texte": "Un petit trait clignote là où vous écrivez : c'est le curseur. La touche Retour arrière, souvent marquée d'une flèche vers la gauche, efface la lettre juste avant lui. Elle est tout au bout de la rangée des chiffres, à droite. C'est votre gomme.",
+    "dessin": "clavier-effacer"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : deux petits mots",
+    "texte": "Écrivez « le sel », sans les guillemets, sans majuscule et sans point à la fin. Appuyez une fois sur la barre d'espace entre les deux mots.",
+    "exercice": "ecrire",
+    "texteAttendu": "le sel",
+    "aide": "Une lettre de travers ? Appuyez une fois sur Retour arrière, puis reprenez. Si rien ne s'écrit, cliquez d'abord une fois dans la case où le texte doit apparaître.",
+    "bravo": "Vos deux premiers mots sont écrits, avec leur espace."
+   },
+   {
+    "type": "lire",
+    "titre": "Maj, pour une majuscule",
+    "texte": "Pour une majuscule, gardez enfoncée la touche Maj, appuyez brièvement sur la lettre, puis relâchez tout. Maj est à gauche, juste au-dessus de Ctrl, avec une jumelle à droite. Selon les claviers, elle porte le mot Maj, Shift ou une flèche vers le haut.",
+    "dessin": "clavier-majuscule"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : dites bonjour",
+    "texte": "Écrivez « Bonjour », avec sa majuscule. Gardez Maj enfoncée, appuyez sur le b, relâchez les deux touches, puis écrivez la suite normalement.",
+    "exercice": "ecrire",
+    "texteAttendu": "Bonjour",
+    "aide": "Servez-vous de vos deux mains : un doigt de la main gauche reste sur Maj pendant qu'un doigt de la main droite appuie sur le b. Si plusieurs lettres sont en majuscules, effacez-les et relâchez Maj juste après le b.",
+    "bravo": "Bonjour à vous : la majuscule est bien placée."
+   },
+   {
+    "type": "quiz",
+    "titre": "Tout sort en majuscules",
+    "texte": "La touche Verr Maj, juste au-dessus de Maj, bloque les majuscules jusqu'à l'appui suivant. Vous écrivez à votre sœur et, sans l'avoir voulu, tout sort en majuscules. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "J'éteins l'ordinateur et je recommence",
+      "juste": false,
+      "explication": "Inutile d'aller si loin, vous pourriez perdre votre texte. Rien n'est cassé : un doigt s'est sans doute posé sur Verr Maj. Un appui bref dessus et tout redevient normal."
+     },
+     {
+      "texte": "Je garde la touche Maj enfoncée",
+      "juste": false,
+      "explication": "Bonne piste, c'est bien une histoire de majuscules. Mais Maj n'agit que pendant qu'on la tient. Ici, c'est sa voisine du dessus, Verr Maj, qui les a bloquées : un appui bref les débloque."
+     },
+     {
+      "texte": "J'appuie une fois sur Verr Maj",
+      "juste": true,
+      "explication": "Oui. Verr Maj veut dire majuscules verrouillées : un appui les bloque, un autre les débloque. Selon les claviers, cette touche porte un cadenas ou les mots Caps Lock."
+     }
+    ]
+   },
+   {
+    "type": "geste",
+    "titre": "Les accents ont leur touche",
+    "texte": "Les lettres é, è, à et ç ont chacune leur touche, en haut, sur la rangée des chiffres. Appuyez dessus sans la touche Maj. Écrivez maintenant « Un café à midi », sans point à la fin.",
+    "exercice": "ecrire",
+    "texteAttendu": "Un café à midi",
+    "aide": "Le é est sur la touche du 2, le à sur la touche du 0. Si un chiffre apparaît à la place, effacez-le et recommencez sans tenir Maj. Si le chiffre revient, appuyez une fois sur Verr Maj pour débloquer les majuscules.",
+    "bravo": "Quatre mots, avec la majuscule et les accents : bien joué."
+   },
+   {
+    "type": "lire",
+    "titre": "L'arobase des adresses",
+    "texte": "Ce signe, @, s'appelle l'arobase. Il y en a une dans chaque adresse mail, celle du courrier électronique. Gardez enfoncée la touche Alt Gr, à droite de la barre d'espace, appuyez sur la touche qui porte le à et le 0, puis relâchez tout.",
+    "dessin": "clavier-arobase"
+   },
+   {
+    "type": "geste",
+    "titre": "À vous : une adresse complète",
+    "texte": "Écrivez « marie@exemple.fr », sans espace ni majuscule. L'adresse est inventée, rien ne sera envoyé. Pour le point, gardez Maj enfoncée et appuyez sur la touche qui porte un point et un point-virgule.",
+    "exercice": "ecrire",
+    "texteAttendu": "marie@exemple.fr",
+    "aide": "Pour l'arobase, gardez Alt Gr enfoncée et appuyez sur la touche du à. La touche du point est sur la même rangée que le n, la deuxième à sa droite. Avancez signe par signe et corrigez avec Retour arrière.",
+    "bravo": "L'adresse est complète : c'était l'exercice le plus difficile."
+   },
+   {
+    "type": "lire",
+    "titre": "Entrée, pour continuer",
+    "texte": "Entrée est la grande touche à droite des lettres. Dans un texte, elle passe à la ligne suivante. Dans une case de recherche, elle lance la recherche. Dans certaines conversations écrites, elle envoie le message : relisez-vous avant d'appuyer.",
+    "dessin": "clavier-entree"
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire",
+    "texte": "Vous savez écrire des mots, les séparer et effacer une lettre de trop. Vous savez faire une majuscule, un accent et l'arobase, et débloquer Verr Maj. Vous savez aussi à quoi sert la touche Entrée.",
+    "dessin": "aucun"
+   }
+  ]
+ },
+ {
+  "id": "fenetres",
+  "titre": "Les fenêtres",
+  "sousTitre": "Les agrandir, les mettre de côté, les fermer",
+  "icone": "fenetre",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Une fenêtre, qu'est-ce que c'est ?",
+    "texte": "Chaque programme, c'est-à-dire chaque outil de l'ordinateur, s'ouvre dans un cadre appelé fenêtre. C'est comme une feuille posée sur une table : on peut en avoir plusieurs, les pousser, les mettre de côté, les ranger.",
+    "dessin": "fenetre"
+   },
+   {
+    "type": "lire",
+    "titre": "Trois boutons en haut à droite",
+    "texte": "En haut à droite d'une fenêtre se trouvent trois boutons. Le trait la met de côté, le carré l'agrandit, la croix la ferme. Vous allez les essayer un par un sur une fenêtre dessinée : rien ne peut s'abîmer.",
+    "dessin": "fenetre"
+   },
+   {
+    "type": "geste",
+    "titre": "Agrandir la fenêtre",
+    "texte": "Agrandir, c'est donner tout l'écran à la fenêtre, pour y voir plus à l'aise. Cliquez sur le carré, c'est-à-dire appuyez dessus une fois avec le bouton gauche de la souris.",
+    "exercice": "fenetre-agrandir",
+    "aide": "Regardez dans le coin en haut à droite de la fenêtre dessinée. Le carré est entre le trait et la croix.",
+    "bravo": "La fenêtre prend toute la place. Dans Windows, un autre clic au même endroit lui rend sa taille."
+   },
+   {
+    "type": "geste",
+    "titre": "Déplacer une fenêtre qui gêne",
+    "texte": "La bande tout en haut de la fenêtre s'appelle la barre de titre : c'est par là qu'on l'attrape. Placez la souris dessus, gardez le bouton gauche enfoncé, bougez la souris, puis lâchez.",
+    "exercice": "fenetre-deplacer",
+    "aide": "Visez un endroit vide de la bande du haut, loin des trois boutons. Ne lâchez le bouton gauche qu'une fois la fenêtre à sa place. Vous pouvez recommencer autant que vous voulez.",
+    "bravo": "Vous avez poussé la fenêtre comme une feuille sur une table. Dans Windows, le geste est le même."
+   },
+   {
+    "type": "geste",
+    "titre": "Réduire, ce n'est pas fermer",
+    "texte": "Pour Windows, réduire veut dire mettre la fenêtre de côté sans la fermer, comme un livre que l'on pose ouvert le temps de répondre au téléphone. Cliquez sur le petit trait.",
+    "exercice": "fenetre-reduire",
+    "aide": "Le petit trait est le premier des trois boutons, à gauche du carré.",
+    "bravo": "La fenêtre n'est pas fermée. Dans Windows, elle attend dans la bande tout en bas de l'écran."
+   },
+   {
+    "type": "geste",
+    "titre": "Fermer quand on a fini",
+    "texte": "Fermer, c'est ranger l'outil une fois le travail terminé. Si vous avez écrit quelque chose, pensez d'abord à l'enregistrer, c'est-à-dire à le faire garder par l'ordinateur. Ici, rien à garder : cliquez sur la croix.",
+    "exercice": "fenetre-fermer",
+    "aide": "La croix est le dernier des trois boutons, tout à droite.",
+    "bravo": "La fenêtre est fermée. Dans Windows, le programme reste dans l'ordinateur et vous pouvez le rouvrir."
+   },
+   {
+    "type": "quiz",
+    "titre": "Une petite pause dans la recette",
+    "texte": "Vous recopiez une recette dans une fenêtre. Vous voulez la mettre de côté une minute, puis reprendre où vous en étiez. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Je clique sur la croix",
+      "juste": false,
+      "explication": "La croix ferme la fenêtre : elle sert quand on a fini. Pour une simple pause, le petit trait convient mieux, car la recette reste ouverte."
+     },
+     {
+      "texte": "Je clique sur le petit trait",
+      "juste": true,
+      "explication": "Oui. La fenêtre se met de côté, la recette reste ouverte et vous la reprendrez au même endroit."
+     },
+     {
+      "texte": "Je clique sur le carré",
+      "juste": false,
+      "explication": "Votre recette ne risque rien, mais le carré lui donne tout l'écran au lieu de la mettre de côté. C'est le petit trait qui libère la place."
+     }
+    ]
+   },
+   {
+    "type": "windows",
+    "titre": "Réduire le vrai Bloc-notes",
+    "texte": "Voici le Bloc-notes, un vrai programme de Windows : une simple feuille pour écrire. En haut à droite de sa fenêtre, cliquez sur le petit trait pour le réduire.",
+    "controle": "bloc-notes-reduit",
+    "ouvrir": "bloc-notes",
+    "aide": "Le trait est à gauche du carré et de la croix. Laissez la souris immobile dessus : le mot « Réduire » s'affiche. Si de petits cadres apparaissent sous le carré, ne vous en occupez pas.",
+    "bravo": "Il a quitté l'écran, mais il est toujours ouvert. Allons le retrouver."
+   },
+   {
+    "type": "windows",
+    "titre": "Faire revenir le Bloc-notes",
+    "texte": "Le Bloc-notes attend dans la barre des tâches, la bande tout en bas de l'écran. Cliquez une seule fois sur son dessin, un petit carnet bleu, pour le faire revenir.",
+    "controle": "bloc-notes-revenu",
+    "ouvrir": "rien",
+    "aide": "Passez doucement la souris sur les dessins de la bande du bas : leur nom ou une petite image de la fenêtre s'affiche. Cette image se clique aussi. S'il revient puis repart, vous avez cliqué deux fois : cliquez encore une fois.",
+    "bravo": "Le revoilà, tel que vous l'aviez laissé. Une fenêtre réduite se retrouve toujours en bas."
+   },
+   {
+    "type": "windows",
+    "titre": "Fermer le Bloc-notes",
+    "texte": "Vous avez fini avec le Bloc-notes. Cliquez sur la croix, dans le coin en haut à droite de sa fenêtre.",
+    "controle": "bloc-notes-ferme",
+    "ouvrir": "rien",
+    "aide": "Si vous voyez plusieurs croix, prenez celle qui est tout à droite, dans le coin. Si Windows propose d'enregistrer et que vous n'avez rien à garder, cliquez sur « Ne pas enregistrer ».",
+    "bravo": "C'est rangé. Vous venez de vous servir d'un vrai programme de Windows."
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire maintenant",
+    "texte": "Vous savez agrandir une fenêtre avec le carré et la déplacer par sa bande du haut. Vous savez la réduire avec le trait, puis la retrouver en bas de l'écran. Et vous savez la fermer avec la croix, quand vous avez fini.",
+    "dessin": "fenetre"
+   }
+  ]
+ },
+ {
+  "id": "bureau",
+  "titre": "Le bureau de Windows",
+  "sousTitre": "S'y repérer, ouvrir un programme, savoir éteindre",
+  "icone": "ecran",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Le bureau, votre plan de travail",
+    "texte": "Windows est ce qui fait fonctionner votre ordinateur. Son écran de départ s'appelle le bureau. Comme sur une table, on y pose des choses, représentées par de petits dessins : les icônes. Pour en ouvrir une, on fait un double-clic, deux clics rapprochés.",
+    "dessin": "bureau"
+   },
+   {
+    "type": "lire",
+    "titre": "La barre des tâches, tout en bas",
+    "texte": "La bande en bas de l'écran s'appelle la barre des tâches. À droite, elle donne l'heure. Elle montre aussi les dessins de vos programmes, les outils de l'ordinateur. Un petit trait sous un dessin signale un programme ouvert : un clic le ramène.",
+    "dessin": "barre-taches"
+   },
+   {
+    "type": "lire",
+    "titre": "Le bouton Démarrer",
+    "texte": "Dans la barre des tâches, un bouton porte quatre petits carreaux : c'est Démarrer. Il est à gauche ou vers le milieu, selon les ordinateurs. Il ouvre le menu Démarrer, un panneau qui ressemble au sommaire d'un livre.",
+    "dessin": "demarrer"
+   },
+   {
+    "type": "windows",
+    "titre": "Ouvrir le menu Démarrer",
+    "texte": "Tout en bas de l'écran, à gauche ou vers le milieu, cliquez une fois sur le bouton aux quatre petits carreaux. Un grand panneau va s'ouvrir.",
+    "controle": "demarrer-ouvert",
+    "ouvrir": "rien",
+    "aide": "Le clavier a une touche qui porte les mêmes carreaux et fait la même chose. Elle est dans la rangée du bas, à gauche de la longue touche. Appuyez une fois dessus.",
+    "bravo": "Voilà le menu Démarrer. Pour le refermer, il suffit de cliquer à nouveau sur le même bouton."
+   },
+   {
+    "type": "lire",
+    "titre": "Trouver un programme par son nom",
+    "texte": "Inutile de tout parcourir : ouvrez le menu Démarrer, tapez au clavier les premières lettres du nom, et Windows cherche pour vous. Vous lirez parfois « application » au lieu de « programme » : c'est la même chose.",
+    "dessin": "demarrer"
+   },
+   {
+    "type": "geste",
+    "titre": "S'entraîner à taper le nom",
+    "texte": "Nous allons chercher le Bloc-notes, une simple feuille pour écrire. Le début de son nom suffit. Tapez ici, en petites lettres : bloc",
+    "exercice": "ecrire",
+    "texteAttendu": "bloc",
+    "aide": "Appuyez sur une touche à la fois, sans la garder enfoncée : b, l, o, c. Pour effacer une lettre, utilisez la touche Retour arrière, marquée d'une flèche vers la gauche, en haut à droite des lettres.",
+    "bravo": "Quatre lettres, et Windows a de quoi chercher. Passons au vrai menu."
+   },
+   {
+    "type": "windows",
+    "titre": "Ouvrir le Bloc-notes pour de vrai",
+    "texte": "Ouvrez le menu Démarrer. Sans cliquer ailleurs, tapez bloc au clavier : les lettres s'inscrivent toutes seules au bon endroit. Quand le nom Bloc-notes apparaît, cliquez une fois dessus.",
+    "controle": "bloc-notes-ouvert",
+    "ouvrir": "rien",
+    "aide": "Le panneau change dès la première lettre, c'est normal. Cherchez un petit carnet bleu avec le nom Bloc-notes, sans vous occuper du reste. Si rien ne vient, cliquez à côté pour refermer, puis recommencez tranquillement.",
+    "bravo": "Vous avez trouvé et ouvert un programme vous-même. Le même geste marche pour les autres."
+   },
+   {
+    "type": "windows",
+    "titre": "Refermer le Bloc-notes",
+    "texte": "Rangeons avant de continuer. Cliquez sur la croix, dans le coin en haut à droite du Bloc-notes. Vous pourrez le rouvrir quand vous voudrez.",
+    "controle": "bloc-notes-ferme",
+    "ouvrir": "rien",
+    "aide": "Si vous voyez plusieurs croix, prenez celle qui est tout à droite. Windows propose peut-être d'enregistrer, c'est-à-dire de garder ce qui est écrit. Si vous n'avez rien à garder, cliquez sur « Ne pas enregistrer ».",
+    "bravo": "La fenêtre est fermée, tout est en ordre."
+   },
+   {
+    "type": "lire",
+    "titre": "Éteindre depuis Windows",
+    "texte": "Lisez seulement, sans rien éteindre maintenant. Le moment venu, fermez vos fenêtres et ouvrez le menu Démarrer. En bas, cliquez sur le rond coupé d'un petit trait, nommé Marche/Arrêt, puis sur « Arrêter ». L'ordinateur s'éteint tout seul.",
+    "dessin": "demarrer"
+   },
+   {
+    "type": "quiz",
+    "titre": "La journée est finie",
+    "texte": "Vous avez terminé et vous voulez éteindre l'ordinateur pour la nuit. Vos fenêtres sont fermées. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Démarrer, puis Marche/Arrêt, puis Arrêter",
+      "juste": true,
+      "explication": "Oui. Windows range ses affaires, puis l'ordinateur s'éteint seul. Si vous lisez « Mettre à jour et arrêter », cela convient aussi : c'est seulement un peu plus long."
+     },
+     {
+      "texte": "J'appuie longtemps sur le bouton de l'ordinateur",
+      "juste": false,
+      "explication": "Cela coupe tout d'un coup, sans laisser Windows ranger. Gardez ce geste pour le jour où l'écran reste vraiment bloqué. Sinon, passez par le menu Démarrer."
+     },
+     {
+      "texte": "Rien de plus, tout est déjà fermé",
+      "juste": false,
+      "explication": "Fermer les fenêtres est un bon début, mais l'ordinateur reste allumé. Il reste à passer par Démarrer, Marche/Arrêt, puis Arrêter."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire maintenant",
+    "texte": "Vous reconnaissez le bureau, la barre des tâches et le bouton Démarrer. Vous savez ouvrir un programme en tapant le début de son nom. Et vous savez par où passer pour éteindre l'ordinateur en douceur.",
+    "dessin": "bureau"
+   }
+  ]
+ },
+ {
+  "id": "dossiers",
+  "titre": "Les dossiers",
+  "sousTitre": "Ranger, retrouver et jeter sans crainte",
+  "icone": "documents",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Un fichier, c'est une feuille",
+    "texte": "Une lettre, une photo, une facture : chaque chose gardée dans l'ordinateur s'appelle un fichier. Imaginez une feuille de papier avec un nom écrit dessus. C'est ce nom qui vous aide à la retrouver.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "lire",
+    "titre": "Un dossier, c'est une chemise en carton",
+    "texte": "À la maison, on range les feuilles dans des chemises : factures, recettes, vacances. Dans Windows, la chemise s'appelle un dossier. Son dessin est le plus souvent jaune. Un dossier peut contenir des fichiers, et même d'autres dossiers.",
+    "dessin": "dossier"
+   },
+   {
+    "type": "windows",
+    "titre": "Ouvrir l'armoire aux dossiers",
+    "texte": "Regardez la barre des tâches, la bande tout en bas de l'écran. Cliquez une fois sur le petit dossier jaune. Il ouvre l'Explorateur de fichiers, l'armoire où tout est rangé.",
+    "controle": "explorateur-ouvert",
+    "ouvrir": "rien",
+    "aide": "Pas de dossier jaune en bas ? Cliquez sur le bouton Démarrer, le petit carré à quatre carreaux, en bas à gauche ou au milieu. Écrivez explorateur au clavier, puis cliquez sur Explorateur de fichiers.",
+    "bravo": "L'armoire est ouverte. Regarder dedans ne dérange rien."
+   },
+   {
+    "type": "windows",
+    "titre": "Ouvrir Mon cahier d'essai",
+    "texte": "Dans la colonne de gauche, cliquez sur Documents. À droite, trouvez Mon cahier d'essai et double-cliquez dessus : deux clics rapides, sans bouger la souris. Ensuite, cliquez sur C'est fait.",
+    "controle": "manuel",
+    "ouvrir": "explorateur",
+    "aide": "Si rien ne s'ouvre, les deux clics étaient sans doute trop espacés. Vous pouvez aussi cliquer une seule fois sur le dossier, puis appuyer sur la touche Entrée du clavier.",
+    "bravo": "Vous y êtes. PC Facile a préparé ce dossier pour vos exercices : essayez tranquillement."
+   },
+   {
+    "type": "windows",
+    "titre": "Créer un dossier",
+    "texte": "Avec le bouton droit de la souris, cliquez dans le vide, sous les feuilles : une liste s'ouvre. Cliquez sur Nouveau, puis sur Dossier. Écrivez Courses et appuyez sur la touche Entrée.",
+    "controle": "dossier-cree",
+    "ouvrir": "cahier",
+    "aide": "Vous ne voyez pas Nouveau ? Le clic est sans doute tombé sur une feuille. Appuyez sur la touche Échap, en haut à gauche du clavier, puis recommencez plus bas, dans le vide.",
+    "bravo": "Votre dossier est créé. Si son nom est encore surligné, écrivez Courses, puis appuyez sur Entrée. S'il s'appelle Nouveau dossier, il servira tout aussi bien."
+   },
+   {
+    "type": "geste",
+    "titre": "S'entraîner à ranger",
+    "texte": "Pour ranger, on fait glisser. Appuyez sur une photo avec le bouton gauche et gardez le doigt appuyé. Amenez-la sur le dossier, puis relâchez. Rangez ainsi les trois photos.",
+    "dessin": "souris-glisser",
+    "exercice": "glisser",
+    "aide": "Si la photo reste en route, le doigt s'est levé trop tôt. Reprenez-la là où elle est et recommencez doucement.",
+    "bravo": "Les trois photos sont rangées. C'est le même geste dans Windows."
+   },
+   {
+    "type": "windows",
+    "titre": "Ranger la Liste de courses",
+    "texte": "Appuyez sur la feuille Liste de courses avec le bouton gauche. Sans lever le doigt, amenez-la sur le dossier que vous venez de créer. Quand le dossier change de couleur, relâchez.",
+    "controle": "fichier-deplace",
+    "ouvrir": "cahier",
+    "aide": "Votre dossier s'appelle Courses, ou Nouveau dossier s'il n'a pas reçu de nom. Si la feuille n'est pas partie, reprenez-la et visez bien le milieu du dossier avant de relâcher.",
+    "bravo": "La feuille est dans le dossier. Pour la revoir, il suffit de double-cliquer sur le dossier."
+   },
+   {
+    "type": "lire",
+    "titre": "La Corbeille garde ce que l'on jette",
+    "texte": "Une feuille jetée va dans la Corbeille, comme un papier dans la corbeille du salon. Tant qu'elle n'est pas vidée, on peut reprendre la feuille. Son dessin se trouve sur le Bureau, le grand fond d'écran de Windows.",
+    "dessin": "corbeille"
+   },
+   {
+    "type": "windows",
+    "titre": "Jeter la feuille A jeter",
+    "texte": "Cliquez une seule fois sur la feuille A jeter : elle change de couleur, elle est sélectionnée. Appuyez ensuite sur la touche Suppr du clavier. Suppr veut dire supprimer.",
+    "controle": "fichier-jete",
+    "ouvrir": "cahier",
+    "aide": "La touche Suppr se trouve dans la partie droite du clavier, souvent en haut sur un portable. Elle est parfois marquée Del. Si Windows demande une confirmation, cliquez sur Oui.",
+    "bravo": "La feuille est partie à la Corbeille. Vous avez jeté sans rien abîmer."
+   },
+   {
+    "type": "quiz",
+    "titre": "Une photo jetée par mégarde",
+    "texte": "En faisant du tri dans vos dossiers, vous venez de jeter la photo du jardin. Vous vouliez la garder. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Rien, la photo est perdue",
+      "juste": false,
+      "explication": "Bonne nouvelle, elle ne l'est pas. Tant que la Corbeille n'a pas été vidée, la photo y attend. Il suffit d'ouvrir la Corbeille pour la reprendre."
+     },
+     {
+      "texte": "J'ouvre la Corbeille pour reprendre la photo",
+      "juste": true,
+      "explication": "Oui. Double-cliquez sur la Corbeille, cliquez sur la photo avec le bouton droit, puis sur Restaurer : elle retourne à sa place. Une exception : ce qu'on jette depuis une clé USB, le petit bâtonnet que l'on branche, ne passe pas par la Corbeille."
+     },
+     {
+      "texte": "Je vide la Corbeille pour la faire ressortir",
+      "juste": false,
+      "explication": "L'idée se comprend, mais vider la Corbeille, c'est sortir la poubelle dans la rue : la photo partirait avec. Ouvrez plutôt la Corbeille, vous pourrez y reprendre la photo."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire",
+    "texte": "Vous savez ouvrir l'Explorateur de fichiers et entrer dans un dossier. Vous savez créer un dossier et y ranger une feuille en la faisant glisser. Vous savez jeter une feuille, et où la reprendre si vous changez d'avis.",
+    "dessin": "dossier"
+   }
+  ]
+ },
+ {
+  "id": "lettre",
+  "titre": "Écrire et garder une lettre",
+  "sousTitre": "L'écrire, l'enregistrer et la retrouver",
+  "icone": "crayon",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Le Bloc-notes, une page toute simple",
+    "texte": "Un programme est un outil de l'ordinateur, prévu pour une tâche. Le Bloc-notes est un programme de Windows qui sert à écrire. C'est une page blanche, comme celle d'un bloc de papier : pas de décoration, juste votre texte.",
+    "dessin": "fenetre"
+   },
+   {
+    "type": "geste",
+    "titre": "Écrire une première phrase",
+    "texte": "Écrivez la phrase affichée. Pour une majuscule, gardez un doigt sur la touche Maj, à gauche du clavier, et appuyez sur la lettre. La longue touche du bas fait les espaces.",
+    "dessin": "clavier-majuscule",
+    "exercice": "ecrire",
+    "texteAttendu": "Merci Marie pour la tarte",
+    "aide": "La touche Maj porte parfois seulement une flèche vers le haut. Une lettre de travers ? La touche Retour arrière, en haut à droite des lettres, l'efface. Si tout s'écrit en majuscules, appuyez une fois sur la touche juste au-dessus de Maj.",
+    "bravo": "Votre phrase est écrite, majuscules comprises."
+   },
+   {
+    "type": "lire",
+    "titre": "Enregistrer, c'est ranger la feuille",
+    "texte": "Une lettre à l'écran est comme une feuille posée sur la table. L'enregistrer, c'est la ranger pour la garder. Windows demande deux choses : un nom et un endroit. Si vous changez la lettre plus tard, enregistrez-la de nouveau.",
+    "dessin": "enregistrer"
+   },
+   {
+    "type": "quiz",
+    "titre": "Choisir un bon nom",
+    "texte": "Vous écrivez à la mairie au sujet du portail. Dans six mois, vous voudrez retrouver cette lettre. Quel nom lui donnez-vous ?",
+    "choix": [
+     {
+      "texte": "Lettre",
+      "juste": false,
+      "explication": "C'est un début, et Windows l'accepte. Mais à la dixième lettre, vous devrez toutes les ouvrir pour trouver la bonne. Ajoutez à qui elle s'adresse et de quoi elle parle."
+     },
+     {
+      "texte": "abc",
+      "juste": false,
+      "explication": "C'est vite écrit, et Windows l'accepte. Dans six mois, ce nom ne vous dira plus rien. Deux ou trois mots clairs vous feront gagner du temps."
+     },
+     {
+      "texte": "Lettre mairie portail",
+      "juste": true,
+      "explication": "Oui. En lisant ce nom, vous saurez tout de suite ce qu'il y a dedans. Les espaces et les accents sont permis. Évitez seulement la barre / des dates : Windows la refuse dans un nom."
+     }
+    ]
+   },
+   {
+    "type": "windows",
+    "titre": "Écrire votre lettre",
+    "texte": "Cliquez dans la grande page vide, puis écrivez deux lignes à Marie, par exemple pour la remercier de sa tarte. La touche Entrée passe à la ligne. Ensuite, cliquez sur C'est fait.",
+    "controle": "manuel",
+    "ouvrir": "bloc-notes",
+    "aide": "Un petit trait clignote là où le texte va s'écrire. Si vous ne le voyez pas, cliquez au milieu de la page. Si un ancien texte s'affiche, cliquez sur le signe + en haut, quand il existe, pour avoir une page neuve.",
+    "bravo": "Votre lettre est écrite. Il reste à la ranger."
+   },
+   {
+    "type": "windows",
+    "titre": "Enregistrer la lettre",
+    "texte": "En haut, cliquez sur Fichier, puis sur Enregistrer sous. Écrivez tout de suite le nom, Lettre Marie : il remplace ce qui est surligné. À gauche, cliquez sur Documents, puis en bas sur Enregistrer.",
+    "controle": "lettre-enregistree",
+    "ouvrir": "bloc-notes",
+    "aide": "Le nom s'est mélangé ? Effacez la ligne Nom du fichier et réécrivez-le. Pas de colonne à gauche ? Cliquez sur Parcourir les dossiers. Si Windows dit que ce nom existe déjà, cliquez sur Non et écrivez Lettre Marie 2.",
+    "bravo": "Votre lettre est enregistrée. Même le Bloc-notes fermé, elle reste rangée dans Documents."
+   },
+   {
+    "type": "windows",
+    "titre": "Fermer, puis retrouver la lettre",
+    "texte": "Fermez le Bloc-notes avec la croix en haut à droite. Cliquez en bas sur le petit dossier jaune, puis à gauche sur Documents. Double-cliquez sur Lettre Marie. Enfin, cliquez sur C'est fait.",
+    "controle": "manuel",
+    "ouvrir": "rien",
+    "aide": "Double-cliquer, c'est faire deux clics rapides sans bouger la souris. Le dossier jaune ouvre l'Explorateur de fichiers, l'armoire de Windows. Si vous ne voyez pas votre lettre, tournez la molette, la petite roue de la souris, pour descendre dans la liste.",
+    "bravo": "Vous l'avez fermée, puis retrouvée. Elle reste à cette place tant que vous ne la déplacez pas."
+   },
+   {
+    "type": "lire",
+    "titre": "Copier et coller",
+    "texte": "Copier, c'est faire la photocopie d'un passage. Coller, c'est la poser ailleurs. L'original ne bouge pas. Avant de copier, il faut montrer le passage à Windows en le surlignant avec la souris : cela s'appelle sélectionner.",
+    "dessin": "copier-coller"
+   },
+   {
+    "type": "windows",
+    "titre": "Copier une phrase",
+    "texte": "Écrivez une courte phrase. Surlignez-la : appuyez au début avec le bouton gauche, glissez jusqu'à la fin, relâchez. Cliquez dessus avec le bouton droit, puis sur Copier. Enfin, cliquez sur C'est fait.",
+    "controle": "manuel",
+    "ouvrir": "bloc-notes",
+    "aide": "La phrase doit être sur un fond de couleur au moment du clic droit. Si la couleur est partie, surlignez de nouveau. Après Copier, rien ne change à l'écran : c'est normal, la photocopie est gardée en réserve.",
+    "bravo": "La photocopie est prête. Il n'y a plus qu'à la poser."
+   },
+   {
+    "type": "windows",
+    "titre": "Coller la phrase",
+    "texte": "Cliquez à la fin de votre phrase, puis appuyez sur Entrée pour aller à la ligne. Cliquez à cet endroit avec le bouton droit, puis sur Coller. Enfin, cliquez sur C'est fait.",
+    "controle": "manuel",
+    "ouvrir": "bloc-notes",
+    "aide": "Le petit trait qui clignote montre où la phrase va se poser. Si autre chose apparaît, ou rien du tout, surlignez de nouveau votre phrase, choisissez Copier, puis recommencez. Copier et Coller se trouvent aussi en haut, dans Modifier.",
+    "bravo": "La phrase est là deux fois. Si le Bloc-notes vous demande en se fermant s'il faut garder cet essai, vous pouvez cliquer sur Ne pas enregistrer."
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire",
+    "texte": "Vous savez écrire une lettre dans le Bloc-notes et l'enregistrer avec un nom clair, dans Documents. Vous savez la fermer, la retrouver et la rouvrir. Vous savez aussi copier un passage et le coller ailleurs, sans le réécrire.",
+    "dessin": "enregistrer"
+   }
+  ]
+ },
+ {
+  "id": "internet",
+  "titre": "Internet sans se perdre",
+  "sousTitre": "Aller sur un site, chercher, et revenir sur ses pas",
+  "icone": "internet",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Le navigateur ouvre les sites",
+    "texte": "Internet rassemble des millions de sites. Un site est un ensemble de pages, un peu comme un magazine. Pour les afficher, l'ordinateur utilise un programme appelé navigateur. Dans Windows, il s'appelle le plus souvent Edge ou Chrome.",
+    "dessin": "fenetre"
+   },
+   {
+    "type": "lire",
+    "titre": "Chaque site a son adresse",
+    "texte": "Un site a une adresse, comme une maison. Elle s'écrit tout en haut du navigateur, dans une longue case appelée barre d'adresse. Celle de Météo-France est meteofrance.com : ni espace, ni accent et, ici, pas de tiret.",
+    "dessin": "adresse-site"
+   },
+   {
+    "type": "geste",
+    "titre": "Écrire une adresse",
+    "texte": "Tapez l'adresse meteofrance.com lettre par lettre, sans espace. Pour le point, gardez la touche Majuscule enfoncée et appuyez sur celle du point-virgule. C'est un exercice, aucun site ne va s'ouvrir.",
+    "exercice": "ecrire",
+    "texteAttendu": "meteofrance.com",
+    "aide": "La touche Majuscule est en bas à gauche du clavier, marquée Maj ou d'une flèche vers le haut. Une lettre de travers ? La touche Retour arrière, juste au-dessus de la grande touche Entrée, l'efface.",
+    "bravo": "C'est la bonne adresse. Dans un navigateur, la touche Entrée ouvrirait maintenant le site."
+   },
+   {
+    "type": "lire",
+    "titre": "Chercher sans connaître l'adresse",
+    "texte": "Cliquez dans la barre d'adresse, écrivez quelques mots, par exemple « recette tarte aux pommes », puis appuyez sur la touche Entrée. Un moteur de recherche, sorte de grand annuaire, affiche une liste de sites : ce sont les résultats.",
+    "dessin": "clavier-entree"
+   },
+   {
+    "type": "geste",
+    "titre": "Descendre dans la page",
+    "texte": "La liste des résultats dépasse souvent le bas de l'écran. Pour voir la suite, faites rouler la molette, la petite roue de la souris. Descendez jusqu'en bas de cette page d'exercice.",
+    "exercice": "molette",
+    "aide": "Placez la souris au-dessus de la page dessinée, puis faites rouler la molette vers vous avec l'index. Sur un ordinateur portable sans souris, faites glisser deux doigts ensemble sur le carré lisse placé sous le clavier.",
+    "bravo": "Vous voilà en bas. Pour remonter, faites le même geste dans l'autre sens."
+   },
+   {
+    "type": "lire",
+    "titre": "Les annonces dans les résultats",
+    "texte": "En tête des résultats, certaines lignes sont des publicités : un commerçant a payé pour être placé là. Un petit mot le signale, « Sponsorisé » ou « Annonce ». Ce n'est pas forcément malhonnête, mais regardez aussi les résultats placés plus bas.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "quiz",
+    "titre": "Quel résultat ouvrir ?",
+    "texte": "Vous cherchez comment refaire votre carte d'identité. Trois résultats s'affichent. Lequel ouvrez-vous ?",
+    "choix": [
+     {
+      "texte": "« Sponsorisé : votre carte sans attendre, 39 euros »",
+      "juste": false,
+      "explication": "Il est placé en premier, on a donc envie de lui faire confiance. Mais le mot « Sponsorisé » dit que c'est une annonce. Ce site vous ferait payer une aide que l'État propose gratuitement."
+     },
+     {
+      "texte": "Une page où des inconnus donnent leur avis",
+      "juste": false,
+      "explication": "On y trouve parfois de bonnes idées, mais les informations peuvent être anciennes ou inexactes. Pour une démarche, mieux vaut le site de l'État."
+     },
+     {
+      "texte": "Un site de l'État, dont le nom finit par .gouv.fr",
+      "juste": true,
+      "explication": "Oui. Cette fin de nom est réservée aux services de l'État. Si l'adresse continue après une barre penchée, ce n'est pas gênant : la suite indique seulement la page."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Revenir à la page d'avant",
+    "texte": "Dans une page, certains mots ou certaines images en ouvrent une autre quand on clique dessus : ce sont des liens. Vous êtes trop loin ? En haut à gauche, le bouton Précédent, une flèche tournée vers la gauche, ramène à la page d'avant.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "lire",
+    "titre": "Les onglets, comme dans un classeur",
+    "texte": "Le navigateur peut garder plusieurs pages ouvertes à la fois. Chacune a son onglet, une languette tout en haut, comme les intercalaires d'un classeur. Cliquez sur un onglet pour voir sa page. La petite croix de l'onglet ne ferme que cette page.",
+    "dessin": "onglets"
+   },
+   {
+    "type": "quiz",
+    "titre": "La recette a disparu",
+    "texte": "Vous lisiez une recette. Vous cliquez sur un lien et une autre page s'affiche. En haut, vous voyez maintenant deux onglets. Comment retrouver la recette ?",
+    "choix": [
+     {
+      "texte": "Vous cliquez sur le bouton Précédent",
+      "juste": false,
+      "explication": "C'est souvent une bonne idée. Mais ici, la page s'est ouverte dans un nouvel onglet, qui n'a pas de page d'avant : le bouton reste gris. La recette attend dans l'autre onglet."
+     },
+     {
+      "texte": "Vous cliquez sur l'onglet de la recette",
+      "juste": true,
+      "explication": "Oui. Elle n'avait pas bougé, elle était simplement derrière. Vous pouvez aussi fermer le nouvel onglet avec sa petite croix : la recette réapparaît."
+     },
+     {
+      "texte": "Vous recommencez toute votre recherche",
+      "juste": false,
+      "explication": "Vous finiriez par la retrouver, mais vous pouvez vous épargner cette peine. Rien n'est perdu : la recette est toujours ouverte dans son onglet, un clic suffit."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire maintenant",
+    "texte": "Vous savez comment aller sur un site par son adresse, ou le chercher avec quelques mots. Vous repérez les annonces dans les résultats. Et si vous vous égarez, le bouton Précédent ou les onglets vous ramènent à votre page.",
+    "dessin": "onglets"
+   }
+  ]
+ },
+ {
+  "id": "arnaques",
+  "titre": "Reconnaître une arnaque",
+  "sousTitre": "Colis, banque, virus : garder son calme et vérifier",
+  "icone": "doute",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Les arnaques se ressemblent",
+    "texte": "Une arnaque est un mensonge fait pour vous prendre de l'argent. Elle arrive par texto, par téléphone ou par mail, une lettre envoyée par Internet. Presque toujours, on vous presse, on vous inquiète, puis on réclame un paiement ou un code.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "quiz",
+    "titre": "Le colis bloqué",
+    "texte": "Un texto annonce : « Votre colis est bloqué. Réglez 1,95 euro avant ce soir. » Il contient un lien, c'est-à-dire un texte qui ouvre une page quand on clique dessus. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Vous payez, la somme est minuscule",
+      "juste": false,
+      "explication": "La petite somme rassure, et c'est voulu. La page vous demanderait votre numéro de carte bancaire : c'est lui qui intéresse l'escroc, pas les 1,95 euro."
+     },
+     {
+      "texte": "Vous laissez le lien et vous vérifiez ailleurs",
+      "juste": true,
+      "explication": "Oui. Si vous attendez un colis, allez vous-même sur le site du magasin où vous avez commandé. Sinon, effacez le texto. Vous pouvez aussi l'envoyer d'abord au 33700, le numéro qui recueille les messages suspects."
+     },
+     {
+      "texte": "Vous répondez pour demander des explications",
+      "juste": false,
+      "explication": "L'intention est bonne, mais votre réponse montre que votre numéro est bien utilisé, et d'autres messages peuvent suivre. Mieux vaut ne pas répondre."
+     }
+    ]
+   },
+   {
+    "type": "quiz",
+    "titre": "Le conseiller de la banque",
+    "texte": "Le téléphone sonne : « Ici votre banque. Un achat suspect de 800 euros est en cours. Donnez-moi le code reçu par texto pour l'annuler. » Le numéro affiché est celui de votre banque. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Vous raccrochez et vous rappelez votre banque",
+      "juste": true,
+      "explication": "Oui. Composez vous-même le numéro inscrit sur un relevé de compte ou au dos de votre carte. Un vrai conseiller ne demande jamais ce code, et il comprendra que vous ayez raccroché."
+     },
+     {
+      "texte": "Vous donnez le code, car le numéro est le bon",
+      "juste": false,
+      "explication": "Le numéro affiché met en confiance, mais un escroc peut l'imiter. Ce code sert à valider un paiement, pas à l'annuler. Gardez-le pour vous."
+     },
+     {
+      "texte": "Vous lui demandez de prouver qui il est",
+      "juste": false,
+      "explication": "Vous avez raison de douter. Mais il connaît peut-être déjà votre nom et votre adresse, et il aura réponse à tout. Raccrocher reste le plus sûr."
+     }
+    ]
+   },
+   {
+    "type": "quiz",
+    "titre": "L'alerte qui fait peur",
+    "texte": "Vous êtes sur Internet. Une page remplit soudain l'écran : « Virus détecté ! Appelez ce numéro tout de suite. » Un virus est un programme nuisible. Une sirène retentit. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Vous appelez le numéro affiché",
+      "juste": false,
+      "explication": "La page est faite pour vous y pousser. Au bout du fil, on vous demanderait de payer ou d'ouvrir l'accès à votre ordinateur. En cas de doute, appelez plutôt votre dépanneur habituel."
+     },
+     {
+      "texte": "Vous laissez la page ouverte et vous attendez",
+      "juste": false,
+      "explication": "C'est prudent, et avoir peur est normal : tout est fait pour cela. Mais cette alerte n'est qu'une image dans une page. Vous pouvez la fermer sans rien casser."
+     },
+     {
+      "texte": "Vous fermez la page, sans appeler",
+      "juste": true,
+      "explication": "Oui. Un vrai message de Windows ne donne pas de numéro à appeler. Pas de croix en vue ? Gardez enfoncée la touche Échap, en haut à gauche du clavier. En dernier recours, gardez le bouton de marche enfoncé jusqu'à ce que l'ordinateur s'éteigne."
+     }
+    ]
+   },
+   {
+    "type": "geste",
+    "titre": "Fermer la fausse alerte",
+    "texte": "Imaginez que ce cadre dessiné, une fenêtre, est la fausse alerte. Fermez-la sans vous occuper de ce qu'elle raconte : cliquez sur la croix, dans son coin en haut à droite.",
+    "exercice": "fenetre-fermer",
+    "aide": "Regardez le coin en haut à droite de la fenêtre dessinée, et non celui de votre écran. Cliquez une seule fois sur la croix.",
+    "bravo": "La fenêtre est partie, et rien n'a été abîmé. C'est le bon geste."
+   },
+   {
+    "type": "quiz",
+    "titre": "Le proche qui a changé de numéro",
+    "texte": "Imaginez qu'un numéro inconnu vous écrive : « Coucou maman, j'ai cassé mon téléphone, voici mon nouveau numéro. Peux-tu m'envoyer 600 euros aujourd'hui ? » Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Vous répondez pour demander si c'est bien lui",
+      "juste": false,
+      "explication": "Vouloir vérifier est un bon réflexe. Mais un escroc répondra simplement que oui. Il faut passer par un autre chemin que ce message."
+     },
+     {
+      "texte": "Vous l'appelez sur son numéro habituel",
+      "juste": true,
+      "explication": "Oui. Bien souvent, votre proche décroche, et son téléphone va très bien. S'il ne répond pas, attendez ou appelez quelqu'un de la famille avant d'envoyer quoi que ce soit."
+     },
+     {
+      "texte": "Vous envoyez l'argent, cela semble urgent",
+      "juste": false,
+      "explication": "C'est le cœur qui parle, et l'escroc compte dessus. Un vrai proche comprendra que vous preniez cinq minutes pour l'appeler. L'argent envoyé, lui, est très difficile à récupérer."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "À quoi ressemble un vrai message",
+    "texte": "Le plus souvent, un message honnête vous informe et vous laisse le temps. Les impôts signalent qu'un document vous attend dans votre espace particulier, la page à votre nom sur leur site. Jamais ils ne demandent votre numéro de carte par mail.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "quiz",
+    "titre": "Deux mails des impôts",
+    "texte": "Le premier mail promet un remboursement et demande votre numéro de carte. Le second dit que votre avis d'impôt est disponible dans votre espace particulier. Lequel semble vrai ?",
+    "choix": [
+     {
+      "texte": "Le premier, puisqu'il vous rend de l'argent",
+      "juste": false,
+      "explication": "La bonne nouvelle donne envie d'y croire. Mais les impôts remboursent sans demander votre carte par mail. Cette demande suffit à démasquer le message."
+     },
+     {
+      "texte": "Le second, il informe sans rien réclamer",
+      "juste": true,
+      "explication": "Oui. Par prudence, ne cliquez tout de même pas dans le mail. Ouvrez Internet et tapez vous-même l'adresse impots.gouv.fr tout en haut. Si le mail est vrai, vous retrouverez le document là-bas."
+     },
+     {
+      "texte": "Aucun, les impôts n'écrivent jamais par mail",
+      "juste": false,
+      "explication": "Votre prudence est une qualité. Pourtant, les impôts envoient bien des mails pour prévenir. En allant vous-même sur leur site, vous saurez à quoi vous en tenir."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Les trois bons réflexes",
+    "texte": "Devant un message pressant, ne répondez pas et ne cliquez pas. Prenez votre temps et parlez-en à quelqu'un. Puis vérifiez par vous-même, avec un numéro ou une adresse que vous connaissiez déjà, jamais avec ceux du message.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "lire",
+    "titre": "Si le mal est déjà fait",
+    "texte": "Cela peut arriver à tout le monde, et il n'y a aucune honte. Vous avez donné un code ou un numéro de carte ? Appelez aussitôt votre banque. Ensuite, le site officiel 17cyber.gouv.fr vous guide gratuitement.",
+    "dessin": "adresse-site"
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire maintenant",
+    "texte": "Vous reconnaissez une arnaque à son ton pressant et à ce qu'elle réclame. Vous savez fermer une fausse alerte et raccrocher sans vous excuser. Vous vérifiez toujours par un chemin que vous avez choisi vous-même.",
+    "dessin": "aucun"
+   }
+  ]
+ },
+ {
+  "id": "motsdepasse",
+  "titre": "Les mots de passe",
+  "sousTitre": "Bien les choisir, les ranger et les garder pour soi",
+  "icone": "cle",
+  "minutes": 6,
+  "etapes": [
+   {
+    "type": "lire",
+    "titre": "Une clé pour vos pages personnelles",
+    "texte": "Un mot de passe est la clé d'une page qui n'est qu'à vous : vos mails, votre banque, vos impôts. Quand vous le tapez, des points remplacent souvent les lettres, pour le cacher aux regards. C'est normal, il s'écrit quand même.",
+    "dessin": "cadenas"
+   },
+   {
+    "type": "lire",
+    "titre": "Plusieurs mots plutôt qu'un seul",
+    "texte": "Un mot court ou une date de naissance se devine vite. Trois ou quatre mots à la suite résistent bien mieux, et se retiennent facilement. Prenez-les sans rapport entre eux, comme des objets choisis au hasard dans la maison.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "quiz",
+    "titre": "Le plus solide des trois",
+    "texte": "Vous devez choisir un mot de passe pour vos mails. Lequel de ces trois exemples est le plus solide ?",
+    "choix": [
+     {
+      "texte": "Minou2024",
+      "juste": false,
+      "explication": "Il est facile à retenir, c'est vrai. Mais le nom d'un animal suivi d'une année fait partie des premières choses qu'un voleur essaie."
+     },
+     {
+      "texte": "Tasse-violon-nuage-7",
+      "juste": true,
+      "explication": "Oui. Il est long et ses mots n'ont aucun rapport entre eux : même quelqu'un qui vous connaît aurait bien du mal à le deviner. Inventez le vôtre, celui-ci n'est qu'un exemple."
+     },
+     {
+      "texte": "azerty123",
+      "juste": false,
+      "explication": "Il se tape vite, car ce sont les premières lettres du clavier. Mais beaucoup de gens ont eu la même idée, et les voleurs le savent."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "La majuscule, le chiffre et le tiret",
+    "texte": "Beaucoup de sites demandent une majuscule, un chiffre et un signe. Pour la majuscule ou le chiffre, gardez la touche Majuscule enfoncée, en bas à gauche du clavier, pendant que vous tapez. Le tiret se tape sans elle, avec la touche du 6.",
+    "dessin": "clavier-majuscule"
+   },
+   {
+    "type": "geste",
+    "titre": "Taper un mot de passe",
+    "texte": "Tapez l'exemple Tasse-violon-nuage-7 exactement comme il est écrit, avec ses tirets et sans espace. Ici, les lettres restent visibles. C'est seulement un exercice : ne prenez pas celui-ci comme vrai mot de passe.",
+    "exercice": "ecrire",
+    "texteAttendu": "Tasse-violon-nuage-7",
+    "aide": "La touche Majuscule est marquée Maj ou d'une flèche vers le haut. Gardez-la enfoncée pour le T et pour le 7, relâchez-la pour le reste. Les chiffres sont sur la rangée au-dessus des lettres. Pour effacer, utilisez la touche Retour arrière, au-dessus de la touche Entrée.",
+    "bravo": "C'est exactement cela. Une majuscule, des tirets, un chiffre : vous savez tout taper."
+   },
+   {
+    "type": "lire",
+    "titre": "Une clé différente par porte",
+    "texte": "Si toutes vos portes avaient la même clé, il suffirait d'en voler une. Prenez un mot de passe différent pour vos mails, votre banque et vos impôts. Soignez surtout celui des mails : il permet souvent de changer les autres.",
+    "dessin": "cadenas"
+   },
+   {
+    "type": "lire",
+    "titre": "Le carnet à la maison",
+    "texte": "Vous pouvez noter vos mots de passe dans un carnet en papier, rangé chez vous, loin de l'ordinateur. Par Internet, personne ne peut l'ouvrir. Ne le mettez pas dans votre sac, et n'y écrivez jamais le code de votre carte bancaire.",
+    "dessin": "aucun"
+   },
+   {
+    "type": "quiz",
+    "titre": "On vous le demande gentiment",
+    "texte": "Vous avez besoin d'aide pour vos mails. Au téléphone, un technicien très aimable vous demande votre mot de passe, pour aller plus vite. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Vous le donnez, il est là pour vous aider",
+      "juste": false,
+      "explication": "On a envie de faire confiance à quelqu'un d'aimable. Mais au téléphone, rien ne prouve qui vous parle. Si cela vous est déjà arrivé, changez simplement ce mot de passe."
+     },
+     {
+      "texte": "Vous le donnez, puis vous le changerez",
+      "juste": false,
+      "explication": "Le changer ensuite est une bonne précaution. Mais quelques minutes suffisent pour entrer dans vos mails et vous fermer la porte. Mieux vaut ne pas le donner du tout."
+     },
+     {
+      "texte": "Vous refusez, tout simplement",
+      "juste": true,
+      "explication": "Oui. Un professionnel sérieux comprendra votre refus. S'il faut vraiment entrer ce mot de passe quelque part, c'est vous qui le tapez, de vos propres mains."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Le code reçu par texto",
+    "texte": "Certains sites ajoutent une deuxième serrure : après le mot de passe, ils vous envoient par texto un code de quelques chiffres. Il ne sert qu'une fois, et peu de temps. Tapez-le seulement sur le site que vous venez d'ouvrir vous-même.",
+    "dessin": "cadenas"
+   },
+   {
+    "type": "quiz",
+    "titre": "Un code que vous n'attendiez pas",
+    "texte": "Vous n'avez rien demandé, et un texto vous apporte un code pour entrer dans vos mails. Juste après, un inconnu vous appelle : ce code serait pour lui. Que faites-vous ?",
+    "choix": [
+     {
+      "texte": "Vous gardez le code et changez de mot de passe",
+      "juste": true,
+      "explication": "Oui. Quelqu'un a peut-être trouvé votre mot de passe, mais sans ce code, il reste dehors. Raccrochez, puis allez vous-même sur le site de vos mails pour changer de mot de passe."
+     },
+     {
+      "texte": "Vous lui lisez le code pour lui rendre service",
+      "juste": false,
+      "explication": "C'est généreux, et il compte dessus. Mais c'est justement le code qui lui manque pour entrer dans vos mails. Il ne se dit à personne, même à quelqu'un de très poli."
+     },
+     {
+      "texte": "Vous renvoyez le code en réponse au texto",
+      "juste": false,
+      "explication": "Vous cherchez à bien faire, mais personne n'a besoin que ce code lui soit renvoyé. Gardez-le pour vous : il ne sera bientôt plus valable."
+     }
+    ]
+   },
+   {
+    "type": "lire",
+    "titre": "Ce que vous savez faire maintenant",
+    "texte": "Vous savez inventer un mot de passe long et facile à retenir, différent pour chaque site important. Vous savez où ranger votre carnet. Et vous gardez pour vous vos mots de passe comme les codes reçus par texto.",
+    "dessin": "cadenas"
+   }
+  ]
+ }
+]

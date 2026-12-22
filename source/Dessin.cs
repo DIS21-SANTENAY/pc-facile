@@ -13,7 +13,7 @@ namespace Dis21.PcFacile
         // Icônes proposées dans les réglages pour les boutons de l'accueil.
         public static readonly string[] Noms = {
             "internet", "mail", "photos", "documents", "visio", "telephone", "meteo",
-            "actualites", "musique", "jeux", "ecran", "programme", "etoile" };
+            "actualites", "musique", "jeux", "ecran", "programme", "etoile", "livre", "carnet" };
 
         public static void Icone(Graphics g, string nom, RectangleF r, Color c)
         {
@@ -112,6 +112,64 @@ namespace Dis21.PcFacile
                     case "programme":
                         foreach (PointF coin in new PointF[] { P(0.12f, 0.12f), P(0.54f, 0.12f), P(0.12f, 0.54f), P(0.54f, 0.54f) })
                             using (GraphicsPath f = Marque.Arrondi(new RectangleF(coin.X, coin.Y, s * 0.34f, s * 0.34f), s * 0.07f)) g.FillPath(b, f);
+                        break;
+
+                    case "livre":
+                        g.DrawLines(p, new PointF[] { P(0.5f, 0.26f), P(0.36f, 0.17f), P(0.06f, 0.17f), P(0.06f, 0.78f), P(0.36f, 0.78f), P(0.5f, 0.87f), P(0.64f, 0.78f), P(0.94f, 0.78f), P(0.94f, 0.17f), P(0.64f, 0.17f), P(0.5f, 0.26f) });
+                        g.DrawLine(p, P(0.5f, 0.26f), P(0.5f, 0.86f));
+                        break;
+
+                    case "souris":
+                        using (GraphicsPath f = Marque.Arrondi(R(0.24f, 0.05f, 0.52f, 0.9f), s * 0.25f)) g.DrawPath(p, f);
+                        g.DrawLine(p, P(0.5f, 0.2f), P(0.5f, 0.38f));
+                        break;
+
+                    case "clavier":
+                        using (GraphicsPath f = Marque.Arrondi(R(0.04f, 0.2f, 0.92f, 0.6f), s * 0.08f)) g.DrawPath(p, f);
+                        for (int i = 0; i < 8; i++) g.FillRectangle(b, R(0.17f + 0.18f * (i % 4), 0.33f + 0.14f * (i / 4), 0.1f, 0.08f));
+                        g.DrawLine(p, P(0.32f, 0.67f), P(0.68f, 0.67f));
+                        break;
+
+                    case "fenetre":
+                        using (GraphicsPath f = Marque.Arrondi(R(0.06f, 0.14f, 0.88f, 0.72f), s * 0.06f)) g.DrawPath(p, f);
+                        g.DrawLine(p, P(0.06f, 0.36f), P(0.94f, 0.36f));
+                        g.FillEllipse(b, R(0.78f, 0.21f, 0.08f, 0.08f));
+                        break;
+
+                    case "cle":
+                        g.DrawEllipse(p, R(0.06f, 0.3f, 0.4f, 0.4f));
+                        g.DrawLines(p, new PointF[] { P(0.46f, 0.5f), P(0.94f, 0.5f), P(0.94f, 0.68f) });
+                        g.DrawLine(p, P(0.74f, 0.5f), P(0.74f, 0.66f));
+                        break;
+
+                    case "carnet":
+                        using (GraphicsPath f = Marque.Arrondi(R(0.18f, 0.08f, 0.72f, 0.84f), s * 0.08f)) g.DrawPath(p, f);
+                        for (int i = 0; i < 3; i++) g.DrawLine(p, P(0.09f, 0.28f + 0.22f * i), P(0.25f, 0.28f + 0.22f * i));
+                        g.FillEllipse(b, R(0.45f, 0.26f, 0.2f, 0.2f));
+                        using (GraphicsPath f = new GraphicsPath()) { f.AddArc(R(0.35f, 0.52f, 0.4f, 0.4f), 180, 180); f.CloseFigure(); g.FillPath(b, f); }
+                        break;
+
+                    case "crayon":
+                        g.DrawPolygon(p, new PointF[] { P(0.1f, 0.9f), P(0.16f, 0.66f), P(0.7f, 0.12f), P(0.88f, 0.3f), P(0.34f, 0.84f) });
+                        g.DrawLine(p, P(0.58f, 0.24f), P(0.76f, 0.42f));
+                        break;
+
+                    case "trombone":
+                        g.DrawLines(p, new PointF[] { P(0.64f, 0.3f), P(0.64f, 0.66f) });
+                        g.DrawArc(p, R(0.36f, 0.52f, 0.28f, 0.28f), 0, 180);
+                        g.DrawLine(p, P(0.36f, 0.66f), P(0.36f, 0.26f));
+                        g.DrawArc(p, R(0.36f, 0.06f, 0.4f, 0.4f), 180, 180);
+                        g.DrawLine(p, P(0.76f, 0.26f), P(0.76f, 0.68f));
+                        g.DrawArc(p, R(0.24f, 0.42f, 0.52f, 0.52f), 0, 180);
+                        g.DrawLine(p, P(0.24f, 0.68f), P(0.24f, 0.36f));
+                        break;
+
+                    case "corbeille":
+                        g.DrawLine(p, P(0.14f, 0.24f), P(0.86f, 0.24f));
+                        g.DrawLines(p, new PointF[] { P(0.38f, 0.22f), P(0.38f, 0.1f), P(0.62f, 0.1f), P(0.62f, 0.22f) });
+                        g.DrawLines(p, new PointF[] { P(0.22f, 0.26f), P(0.28f, 0.92f), P(0.72f, 0.92f), P(0.78f, 0.26f) });
+                        g.DrawLine(p, P(0.42f, 0.4f), P(0.43f, 0.76f));
+                        g.DrawLine(p, P(0.58f, 0.4f), P(0.57f, 0.76f));
                         break;
 
                     case "maison":

@@ -3,12 +3,14 @@
 // En mode démonstration, l'écran d'accueil n'appelle pas ces fonctions (ou les appelle en simulation).
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Management;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -28,6 +30,8 @@ namespace Dis21.PcFacile
                 string c = (cible ?? "").Trim();
                 if (c.Length == 0) { erreur = "Ce bouton n'a pas de cible."; return false; }
 
+                if (c.StartsWith("externe:", StringComparison.OrdinalIgnoreCase)) c = c.Substring(8).Trim();   // hors de PC Facile
+                if (c.Equals("internet:", StringComparison.OrdinalIgnoreCase)) c = "https://www.google.fr";
                 if (c.StartsWith("dossier:", StringComparison.OrdinalIgnoreCase))
                 {
                     string dossier = Dossier(c.Substring(8).Trim());
@@ -35,8 +39,11 @@ namespace Dis21.PcFacile
                     Process.Start("explorer.exe", "\"" + dossier + "\"");
                     return true;
                 }
-                if (c.StartsWith("externe:", StringComparison.OrdinalIgnoreCase)) c = c.Substring(8).Trim();   // navigateur habituel
-                if (c.Equals("mail:auto", StringComparison.OrdinalIgnoreCase)) c = MessagerieAuto();
+                if (c.Equals("mail:auto", StringComparison.OrdinalIgnoreCase))
+                {
+                    c = MessagerieAuto();
+                    if (c == null) { erreur = "aucune messagerie n'est installée sur ce poste."; return false; }
+                }
 
                 ProcessStartInfo demarrage = new ProcessStartInfo(c);
                 demarrage.UseShellExecute = true;
@@ -72,7 +79,8 @@ namespace Dis21.PcFacile
             return (texte ?? "").Trim().ToLowerInvariant().Replace("é", "e").Replace("è", "e");
         }
 
-        // Messagerie du poste : Thunderbird, sinon Outlook, sinon l'application de courrier par défaut.
+        // Messagerie du poste : Thunderbird, sinon Outlook, sinon le nouvel Outlook ; null si aucune. On ne
+        // renvoie jamais « mailto: », qui ouvrirait une lettre vide au lieu du courrier reçu.
         public static string MessagerieAuto()
         {
             foreach (string racine in new string[] { Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramFiles(x86)") })
@@ -90,7 +98,34 @@ namespace Dis21.PcFacile
                 }
             }
             catch { }
-            return "mailto:";
+            string habituelle = MessagerieHabituelle();
+            if (habituelle != null) return habituelle;
+            string nouveau = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WindowsApps\olk.exe");
+            return File.Exists(nouveau) ? nouveau : null;
+        }
+
+        // Une autre messagerie réglée comme programme habituel (eM Client, Mailbird...), sinon null.
+        static string MessagerieHabituelle()
+        {
+            try
+            {
+                string prog = null, commande = null;
+                using (RegistryKey c = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\mailto\UserChoice")) if (c != null) prog = c.GetValue("ProgId") as string;
+                if (string.IsNullOrEmpty(prog)) return null;
+                using (RegistryKey c = Registry.ClassesRoot.OpenSubKey(prog + @"\shell\open\command")) if (c != null) commande = c.GetValue("") as string;
+                Match m = Regex.Match(commande ?? "", "^\\s*(?:\"([^\"]+\\.exe)\"|(\\S+\\.exe))", RegexOptions.IgnoreCase);
+                if (!m.Success) return null;
+                string exe = Environment.ExpandEnvironmentVariables(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+                if (!File.Exists(exe) || Regex.IsMatch(Path.GetFileName(exe), "^(msedge|chrome|firefox|brave|opera|vivaldi|iexplore|launcher|rundll32|PcFacile)", RegexOptions.IgnoreCase)) return null;
+                return exe;
+            }
+            catch { return null; }
+        }
+
+        public static string NomMessagerie(string chemin)
+        {
+            string nom = chemin == null ? "" : Path.GetFileNameWithoutExtension(chemin).ToLowerInvariant();
+            return nom == "thunderbird" ? "Thunderbird" : nom == "outlook" ? "Outlook" : nom == "olk" ? "le nouvel Outlook (vérifiez que le compte est réglé)" : nom;
         }
 
         public static bool WhatsAppPresent()
@@ -109,11 +144,13 @@ namespace Dis21.PcFacile
 
         // Ferme les navigateurs de la session : c'est le geste qui fait disparaître une fausse alerte
         // plein écran (« votre ordinateur est bloqué, appelez ce numéro »). Renvoie le nombre de
-        // navigateurs trouvés ; en simulation, ils sont seulement comptés.
+        // navigateurs trouvés ; en simulation, ils sont seulement comptés. On demande d'abord poliment, comme
+        // un clic sur la croix ; ceux qui résistent (une fausse alerte le fait) sont arrêtés deux secondes après.
         public static int FermerNavigateurs(bool simulation)
         {
             int session = Process.GetCurrentProcess().SessionId;
             int trouves = 0;
+            List<Process> aFermer = new List<Process>();
             foreach (string nom in new string[] { "msedge", "chrome", "firefox", "opera", "brave", "vivaldi", "iexplore" })
             {
                 bool present = false;
@@ -123,12 +160,27 @@ namespace Dis21.PcFacile
                     {
                         if (p.SessionId != session) continue;
                         present = true;
-                        if (!simulation) p.Kill();
+                        if (simulation) continue;
+                        if (p.MainWindowHandle != IntPtr.Zero) p.CloseMainWindow();
+                        aFermer.Add(p);
                     }
                     catch { }
-                    finally { p.Dispose(); }
                 }
                 if (present) trouves++;
+            }
+            if (aFermer.Count > 0)
+            {
+                Thread fil = new Thread(delegate ()
+                {
+                    Thread.Sleep(2000);
+                    foreach (Process p in aFermer)
+                    {
+                        try { if (!p.HasExited) p.Kill(); } catch { }
+                        p.Dispose();
+                    }
+                });
+                fil.IsBackground = true;
+                fil.Start();
             }
             return trouves;
         }
@@ -248,7 +300,7 @@ namespace Dis21.PcFacile
                 HttpWebRequest requete = (HttpWebRequest)WebRequest.Create(adresse);
                 requete.Method = "POST";
                 requete.ContentType = "application/x-www-form-urlencoded; charset=utf-8";
-                requete.UserAgent = "PcFacile/1.0";
+                requete.UserAgent = "PcFacile/" + Programme.Version;
                 requete.Timeout = 20000;
                 requete.ContentLength = octets.Length;
                 using (Stream flux = requete.GetRequestStream()) flux.Write(octets, 0, octets.Length);
