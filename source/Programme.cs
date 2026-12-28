@@ -7,6 +7,7 @@
 //                --format L H T        ... en L x H pixels, avec la taille de texte T (0, 1 ou 2)
 //                --echelle 150         ... fenêtres de réglages comme sur un Windows réglé à 150 %
 //                --toutes-les-lecons   ... et une image de chaque étape des leçons
+//   PcFacile.exe --demarrage           lancé par Windows à l'ouverture de session (Depart.cs)
 // Pour les essais, avec --demo :
 //   --ouvrir ADRESSE                   ouvre directement cette page dans Internet
 //   --fixe                             les jeux gardent toujours le même ordre
@@ -36,28 +37,60 @@ namespace Dis21.PcFacile
 {
     static class Programme
     {
-        public const string Version = "3.1.0";   // trois nombres, comme la Release (v3.1.0) : la mise à jour automatique les compare
+        public const string Version = "3.2.0";   // trois nombres, comme la Release (v3.2.0) : la mise à jour automatique les compare
         public static bool Demo;
+        public static bool AuDemarrage;          // lancé par Windows à l'ouverture de session, pas par un clic
         public static bool Fixe;                 // captures : les jeux gardent toujours le même ordre
         public static readonly System.Collections.Generic.List<string> Reduits = new System.Collections.Generic.List<string>();   // captures : textes qu'il a fallu beaucoup réduire
         static FenetreAccueil accueil;
+        static string captures, ouvrir, serveurMaj, lancee;
+        static int largeur = 1600, hauteur = 900, taille = -1;
 
+        // Jusqu'à Demarrer, rien ne doit utiliser Windows Forms, long à charger sur un disque lent : l'écran d'attente
+        // s'affiche avant, et le programme installé passe la main à une version plus récente sans le charger du tout.
         [STAThread]
         static void Main(string[] args)
         {
             Bibliotheques.Preparer();   // avant tout : les écrans des mails ont besoin de MailKit
+            LireArguments(args);
+            if (captures == null)
+            {
+                string nom = NomUnique();
+                if (serveurMaj != null && Reglages.DossierEssai != null) MiseAJourProgramme.PourEssai(serveurMaj);
+                if (AuDemarrage)
+                {
+                    // Pas dans une version lancée par le programme installé (--lancee) : il compterait un démarrage raté.
+                    if (lancee == null && !Demo && Reglages.DossierEssai == null && (Demarrage.Desactive() || Demarrage.DejaQuitte())) return;
+                    if (DejaOuvert(nom)) return;   // le second lancement de Windows, en secours, n'a plus rien à faire
+                    try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.AboveNormal; } catch { }   // rendue une fois l'accueil affiché
+                }
+                if (lancee == null && (AuDemarrage || !Demo) && !DejaOuvert(nom)) EcranAttente.Montrer(AuDemarrage ? 0 : 700);
+                if (MiseAJourProgramme.Relayer(nom, args)) return;   // une version plus récente, rangée à côté, a pris la main
+            }
             Demarrer(args);
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        static void Demarrer(string[] args)
+        static bool DejaOuvert(string nom)
         {
-            string captures = null, ouvrir = null, serveurMaj = null, lancee = null;
-            int largeur = 1600, hauteur = 900, taille = -1;
+            Mutex deja;
+            try { if (!Mutex.TryOpenExisting(@"Local\" + nom, out deja)) return false; } catch { return false; }
+            deja.Dispose();
+            return true;
+        }
+
+        static string NomUnique()
+        {
+            return Reglages.DossierEssai != null ? "DIS21-PcFacile-Essai-" + Reglages.DossierEssai.ToLowerInvariant().GetHashCode().ToString("x8") : Demo ? "DIS21-PcFacile-Demo" : "DIS21-PcFacile";   // un essai par dossier : ils peuvent tourner ensemble
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void LireArguments(string[] args)
+        {
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i].ToLowerInvariant();
                 if (a == "--demo") Demo = true;
+                else if (a == Demarrage.Argument) AuDemarrage = true;
                 else if (a == "--captures" && i + 1 < args.Length) { Demo = Fixe = true; captures = args[++i]; }
                 else if (a == "--ouvrir" && i + 1 < args.Length) ouvrir = args[++i];
                 else if (a == "--sans-internet") Connexion.Coupee = true;
@@ -65,11 +98,21 @@ namespace Dis21.PcFacile
                 else if (a == "--essai-maj" && i + 1 < args.Length) serveurMaj = args[++i];
                 else if (a == "--lancee" && i + 1 < args.Length) lancee = args[++i];   // par le programme installé, qui attend que l'accueil s'affiche
                 else if (a == "--dossier" && i + 1 < args.Length) Reglages.DossierEssai = Path.GetFullPath(args[++i]);
-                else if (a == "--messagerie" && i + 2 < args.Length) { CompteMail.Essai = new CompteMail(); CompteMail.Essai.PourEssai(int.Parse(args[++i]), int.Parse(args[++i])); }
-                else if (a == "--echelle" && i + 1 < args.Length) Echelle.Essai = int.Parse(args[++i]) / 100f;
+                else if (a == "--messagerie" && i + 2 < args.Length) { MessagerieEssai(int.Parse(args[++i]), int.Parse(args[++i])); }
+                else if (a == "--echelle" && i + 1 < args.Length) EchelleEssai(args[++i]);
                 else if (a == "--format" && i + 3 < args.Length) { largeur = int.Parse(args[++i]); hauteur = int.Parse(args[++i]); taille = int.Parse(args[++i]); }
             }
+        }
 
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void EchelleEssai(string pourCent) { Echelle.Essai = int.Parse(pourCent) / 100f; }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void MessagerieEssai(int imap, int smtp) { CompteMail.Essai = new CompteMail(); CompteMail.Essai.PourEssai(imap, smtp); }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void Demarrer(string[] args)
+        {
             // Une erreur imprévue ne doit jamais montrer à la personne la fenêtre technique de Windows.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += delegate (object s, ThreadExceptionEventArgs e)
@@ -77,7 +120,13 @@ namespace Dis21.PcFacile
                 Journal.Noter("erreur : " + e.Exception);
                 if (accueil != null) accueil.ApresErreur();
             };
-            AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e) { Journal.Noter("erreur fatale : " + e.ExceptionObject); };
+            AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e)
+            {
+                MiseAJourProgramme.EnPanne = true;   // cette version ne doit plus se dire en bonne santé
+                Journal.Noter("erreur fatale : " + e.ExceptionObject);
+                // Sans attendre Windows, qui peut mettre longtemps à la refermer : la version précédente prend la suite plus vite.
+                System.Diagnostics.Process.GetCurrentProcess().Kill();
+            };
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -92,22 +141,21 @@ namespace Dis21.PcFacile
             }
 
             // Une seule copie à la fois : relancer le programme ramène simplement l'accueil devant.
-            string nom = Reglages.DossierEssai != null ? "DIS21-PcFacile-Essai-" + Reglages.DossierEssai.ToLowerInvariant().GetHashCode().ToString("x8") : Demo ? "DIS21-PcFacile-Demo" : "DIS21-PcFacile";   // un essai par dossier : ils peuvent tourner ensemble
-            if (serveurMaj != null && Reglages.DossierEssai != null) MiseAJourProgramme.PourEssai(serveurMaj);
-            if (MiseAJourProgramme.Relayer(nom, args)) return;   // une version plus récente, rangée à côté, a pris la main
+            string nom = NomUnique();
             bool premier;
             using (Mutex unique = new Mutex(true, @"Local\" + nom, out premier))
             {
                 if (!premier)
                 {
-                    try { EventWaitHandle.OpenExisting(@"Local\" + nom + "-Montrer").Set(); } catch { }
+                    EcranAttente.Fermer();
+                    try { if (!AuDemarrage) EventWaitHandle.OpenExisting(@"Local\" + nom + "-Montrer").Set(); } catch { }
                     return;
                 }
                 if (Demo) Exemples.Preparer();
                 Reglages reglages = Demo ? Reglages.Demonstration() : Reglages.Charger();
                 if (taille >= 0 && Demo) reglages.Taille = taille;
                 Moteur.SansUblock = !reglages.BloqueurPub || Array.IndexOf(args, "--sans-ublock") >= 0;   // --sans-ublock : essais de comparaison
-                Moteur.Preparer();   // navigateur intégré : sinon, Internet s'ouvre dans le navigateur habituel
+                Moteur.Preparer();   // navigateur intégré, préparé pendant que l'accueil s'affiche ; sinon, Internet s'ouvre dans le navigateur habituel
                 // uBlock se met à jour seul une fois par semaine ; --maj-ublock vérifie tout de suite (essais),
                 // --maj-ublock-tout télécharge même une version plus ancienne que celle en service (essais).
                 if (!Moteur.SansUblock)
@@ -117,16 +165,18 @@ namespace Dis21.PcFacile
                 using (EventWaitHandle signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\" + nom + "-Montrer"))
                 {
                     accueil = new FenetreAccueil(reglages);
-                    accueil.Shown += delegate { accueil.BeginInvoke(new MethodInvoker(delegate { MiseAJourProgramme.AccueilAffiche(lancee); })); };
+                    accueil.Shown += delegate { accueil.BeginInvoke(new MethodInvoker(Affiche)); };
                     accueil.FormClosed += delegate { MiseAJourProgramme.Confirmer(); };
                     MiseAJourProgramme.Surveiller(reglages);
                     if (ouvrir != null) accueil.Shown += delegate { accueil.OuvrirAuDemarrage(ouvrir); };
+                    System.Diagnostics.Stopwatch depuis = System.Diagnostics.Stopwatch.StartNew();
                     Thread ecoute = new Thread(delegate ()
                     {
                         while (true)
                         {
                             signal.WaitOne();
-                            try { if (accueil.IsHandleCreated) accueil.Montrer(); } catch { }
+                            // Dans les premières minutes, une version 3.1 installée relance PC Facile sans --demarrage : la page ouverte reste.
+                            try { if (accueil.IsHandleCreated) accueil.Montrer(AuDemarrage && depuis.Elapsed.TotalMinutes < 4); } catch { }
                         }
                     });
                     ecoute.IsBackground = true;
@@ -134,6 +184,26 @@ namespace Dis21.PcFacile
                     Application.Run(accueil);
                 }
             }
+        }
+
+        // L'accueil est dessiné : l'écran d'attente s'en va, et ce qui n'était pas pressé se prépare.
+        static void Affiche()
+        {
+            accueil.Update();
+            EcranAttente.Fermer();
+            MiseAJourProgramme.AccueilAffiche(lancee);
+            accueil.PreparerLaSuite();
+            if (!AuDemarrage) return;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    System.Diagnostics.Process moi = System.Diagnostics.Process.GetCurrentProcess();
+                    moi.PriorityClass = System.Diagnostics.ProcessPriorityClass.Normal;
+                    Journal.Noter("démarrage : accueil affiché " + Demarrage.DepuisOuverture().ToString("0.0") + " s après l'ouverture de session, " + (DateTime.Now - moi.StartTime).TotalSeconds.ToString("0.0") + " s après le lancement");
+                }
+                catch { }
+            });
         }
 
         static void Capturer(Reglages reglages, string dossier, int largeur, int hauteur)

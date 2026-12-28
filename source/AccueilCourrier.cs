@@ -83,7 +83,14 @@ namespace Dis21.PcFacile
                 foreach (TextBox c in new TextBox[] { champA, champObjet, champNom, champCourriel, champNumero }) { c.GotFocus += delegate { Invalidate(); }; c.LostFocus += delegate { Invalidate(); }; }
                 facteur = new Facteur(this);
                 ReprendreBrouillon();
+                if (!Programme.Demo) return;   // la suite après l'affichage de l'accueil : charger MailKit prend du temps
             }
+            ReglerBoite();
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        void ReglerBoite()
+        {
             CompteMail neuf = CompteMail.Charger();
             bool pareil = neuf != null && compteMail != null && neuf.Resume == compteMail.Resume;
             if (Programme.Demo) { if (boite == null) boite = CompteMail.Essai != null ? (Boite)new BoiteImap(CompteMail.Essai) : new BoiteDemo(); return; }
@@ -191,6 +198,8 @@ namespace Dis21.PcFacile
                 souciMail = Boite.Expliquer(ex);
                 // Un mot de passe refusé dix fois de suite ferait bloquer le compte par le fournisseur.
                 if (ex is MailKit.Security.AuthenticationException) prochaineReleve = DateTime.Now.AddMinutes(60);
+                // Juste après l'allumage, le Wi-Fi n'est pas toujours connecté : on réessaie vite.
+                else if (Programme.AuDemarrage && depuisOuverture.Elapsed.TotalMinutes < 3) prochaineReleve = DateTime.Now.AddSeconds(15);
                 if (page == Page.Courrier) Invalidate();
             });
         }
@@ -881,6 +890,14 @@ namespace Dis21.PcFacile
             catch (Exception ex) { Journal.Noter("mail commencé non gardé : " + ex.Message); }
         }
 
+        // À part : MimeKit n'est chargé que s'il y a une réponse en attente.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        void ReprendreOrigine(bool reponse)
+        {
+            origineGardee = MimeMessage.Load(new MemoryStream(File.ReadAllBytes(FichierOrigine)));
+            if (reponse) reponseA = origineGardee; else Suivre(origineGardee);
+        }
+
         void ReprendreBrouillon()
         {
             if (Programme.Demo) return;
@@ -897,8 +914,7 @@ namespace Dis21.PcFacile
                     else if (l.StartsWith("joint=") && File.Exists(l.Substring(6))) pieces.Add(l.Substring(6));
                     else if (l.StartsWith("genre=") && l.Length > 6 && File.Exists(FichierOrigine))
                     {
-                        origineGardee = MimeMessage.Load(new MemoryStream(File.ReadAllBytes(FichierOrigine)));
-                        if (l == "genre=reponse") reponseA = origineGardee; else Suivre(origineGardee);
+                        ReprendreOrigine(l == "genre=reponse");
                     }
                 }
                 champTexte.Text = t.Substring(coupe + 8);

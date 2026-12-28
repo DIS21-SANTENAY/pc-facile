@@ -178,6 +178,23 @@ Pour installer une version à la main sur un poste qui a déjà PC Facile : **Qu
 (sinon c'est l'ancien, encore ouvert, qui revient devant), lancer le nouveau, puis **Installer sur ce poste**.
 Les réglages, le carnet et le compte de messagerie sont gardés.
 
+### Le démarrage avec Windows
+
+PC Facile est lancé dès l'ouverture de session par une tâche du Planificateur (« PC Facile » suivi du numéro du compte
+Windows ; le nom de la personne est dans la description). Windows 11 fait attendre les programmes de démarrage ordinaires jusqu'à ce que le poste soit calme, plus d'une minute sur un
+PC lent. L'entrée habituelle du registre (clé `Run`) reste en secours : si PC Facile est déjà ouvert, elle ne fait rien.
+
+- La case **Démarrer PC Facile avec Windows**, dans les réglages, pose ou retire les deux.
+- Le couper dans Windows (Paramètres, Applications, Démarrage) marche aussi : PC Facile ne s'ouvre plus et retire sa tâche.
+  Si le programme installé est resté en 3.1, il s'ouvre encore une fois avant d'en tenir compte.
+- Aucun droit d'administrateur n'est nécessaire. Si le poste refuse la tâche, c'est noté dans `journal.txt` et PC Facile
+  démarre avec les autres programmes, comme avant.
+- Un poste installé avec une version plus ancienne reçoit la tâche tout seul, deux minutes après l'ouverture de la nouvelle
+  version, sauf si le démarrage automatique est coupé dans PC Facile ou dans Windows. Le gain se voit à l'allumage suivant.
+- Sur un disque lent, « Bonjour, PC Facile arrive » s'affiche en attendant l'accueil.
+- `journal.txt` note à chaque allumage le temps mis : « accueil affiché 0,9 s après l'ouverture de session ». Si le poste reste
+  lent, regarder les autres programmes de démarrage et l'état du disque.
+
 ### Les mises à jour
 
 Depuis la version 3.1, PC Facile installé sur un poste se met à jour tout seul. Une fois par semaine, il regarde
@@ -194,7 +211,7 @@ rien à faire et ne voit aucune question.
 - **Version ..., chercher plus récent...** cherche tout de suite, sans attendre les trois jours.
 - Une version installée à la main passe devant celles qui étaient rangées.
 - Le programme lancé depuis une clé USB, sans installation, ne se met pas à jour.
-- Les postes en version 3.0 ou plus ancienne ne savent pas le faire : y installer la 3.1 à la main, une fois.
+- Les postes en version 3.0 ou plus ancienne ne savent pas le faire : y installer la dernière version à la main, une fois.
 
 Ce qui s'est passé est noté dans `journal.txt`, aux lignes « mise à jour ».
 
@@ -272,6 +289,7 @@ Pour bloquer d'autres domaines sur un poste, ajouter un fichier `bloquer.txt` da
 
     PcFacile.exe --demo                 démonstration : réglages fictifs (Françoise), rien n'est ouvert,
                                         fermé, envoyé ni enregistré ; Alt+F4 ferme le programme
+    PcFacile.exe --demo --demarrage     comme à l'allumage du poste, avec l'écran d'attente
     PcFacile.exe --captures DOSSIER     enregistre une image de chaque écran dans DOSSIER
     PcFacile.exe --captures DOSSIER --echelle 150    fenêtres de réglages comme sur un Windows réglé à 150 %
     PcFacile.exe --captures DOSSIER --toutes-les-lecons    en plus, une image de chaque étape des leçons
@@ -305,12 +323,12 @@ KLARIO et le relais de dis21.fr n'en connaissent que l'empreinte SHA-256.
 
 ## Publier une version
 
-1. Changer `Version` dans `source/Programme.cs`, trois nombres, par exemple `3.2.0`.
+1. Changer `Version` dans `source/Programme.cs`, trois nombres, par exemple `3.3.0`.
 2. Compiler avec `compiler.ps1`, essayer, puis signer (à refaire après chaque compilation) :
 
        powershell -ExecutionPolicy Bypass -File signer.ps1
 
-3. Créer la Release `v3.2.0` avec **les deux fichiers**, `PcFacile.exe` et `PcFacile.exe.sig`. Sans le second,
+3. Créer la Release `v3.3.0` avec **les deux fichiers**, `PcFacile.exe` et `PcFacile.exe.sig`. Sans le second,
    aucun poste ne se met à jour.
 
 Les postes attendent trois jours avant de la prendre. Un défaut découvert entre-temps : supprimer la Release, ou la
@@ -324,6 +342,7 @@ refusée par tous les postes. Perdue, il faudrait repasser sur chacun avec une n
 | Fichier | Rôle |
 | --- | --- |
 | `source/Programme.cs` | point d'entrée, une seule copie à la fois, mode démonstration, captures |
+| `source/Depart.cs` | la tâche qui lance PC Facile à l'ouverture de session, l'écran d'attente |
 | `source/Accueil.cs` | l'écran d'accueil et ses pages, tout dessiné à la main |
 | `source/AccueilInternet.cs`, `AccueilFichiers.cs`, `Question.cs`, `Pages.cs`, `Fichiers.cs` | Internet, Mes photos, Mes papiers, les questions, Mes pages |
 | `source/AccueilCourrier.cs`, `Courrier.cs` | les écrans de mail et du carnet ; IMAP, SMTP, compte, carnet, préparation des envois |
@@ -343,7 +362,7 @@ refusée par tous les postes. Perdue, il faudrait repasser sur chacun avec une n
 | `source/BoutonAccueil.cs` | le petit bouton « Accueil » toujours visible |
 | `source/FenetreReglages.cs` | les réglages du technicien, la fenêtre du code |
 | `source/Reglages.cs` | lecture et écriture de `reglages.txt`, boutons proposés d'office |
-| `source/Actions.cs` | ouvrir, fermer les navigateurs, éteindre, démarrage avec Windows, installation, demande de rappel |
+| `source/Actions.cs` | ouvrir, fermer les navigateurs, éteindre, installation, demande de rappel |
 | `source/Dessin.cs` | les icônes, dessinées au trait |
 | `source/Marque.cs` | coordonnées et charte de DIS21 (couleurs, police, logo) |
 | `source/ressources/` | logo, icône, police Montserrat |

@@ -60,6 +60,8 @@ namespace Dis21.PcFacile
                 }
             };
         }
+
+        public static void Charger(params string[] noms) { foreach (string nom in noms) Assembly.Load(nom); }
     }
 
     class CompteMail
@@ -80,6 +82,8 @@ namespace Dis21.PcFacile
         public string Resume { get { return string.Join("\n", new string[] { Adresse, Nom, Utilisateur, MotDePasse, Entrant, Sortant, PortEntrant.ToString(), PortSortant.ToString() }); } }
 
         static string Fichier { get { return Path.Combine(Reglages.Dossier, "courrier.txt"); } }
+
+        public static bool Existe { get { return !Programme.Demo && File.Exists(Fichier); } }
 
         public static CompteMail Charger()
         {

@@ -16,7 +16,13 @@ namespace Dis21.PcFacile
         public const string Version = "1.0.4314.35";
         // uBlock Origin Lite (extension GPL 3, rangée telle quelle dans le programme : source/ublock).
         public const string VersionUblock = "2026.1127.1828";
-        public static bool Pret, SansUblock;
+        public static bool SansUblock;
+        static bool pret;
+        static Task preparation = Task.FromResult(0);
+        // Interroger le moteur d'Edge prend jusqu'à quatre secondes juste après l'allumage : c'est fait en arrière-plan.
+        public static bool Fini { get { return preparation.IsCompleted; } }
+        // Attend la fin de la préparation. Vrai si le navigateur intégré peut servir.
+        public static bool Pret { get { preparation.Wait(); return pret; } }
         public static Task UblockPret = Task.FromResult(0);
         public static string DossierUblock;   // null si l'extension n'a pas pu être préparée
         static string dossier;
@@ -33,7 +39,9 @@ namespace Dis21.PcFacile
         }
 
         // À appeler au tout début du programme, avant toute utilisation de WebView2.
-        public static void Preparer()
+        public static void Preparer() { preparation = Task.Run((Action)Charger); }
+
+        static void Charger()
         {
             try
             {
@@ -56,12 +64,13 @@ namespace Dis21.PcFacile
                     string chemin = Path.Combine(dossier, nom + ".dll");
                     return File.Exists(chemin) ? Assembly.LoadFrom(chemin) : null;
                 };
-                Pret = Verifier(dossier);
+                bool trouve = Verifier(dossier);
                 // En arrière-plan : décompresser uBlock prend plusieurs secondes au premier lancement, et
                 // l'accueil doit s'afficher tout de suite. Le navigateur attend cette tâche s'il est ouvert avant.
-                if (Pret && !SansUblock) UblockPret = Task.Run(delegate { PreparerUblock(racine); });
+                if (trouve && !SansUblock) UblockPret = Task.Run(delegate { PreparerUblock(racine); });
+                pret = trouve;
             }
-            catch { Pret = false; }
+            catch { pret = false; }
         }
 
         // uBlock Origin Lite : chaque version vit dans ublock\<version>, avec un fichier valide.txt une fois

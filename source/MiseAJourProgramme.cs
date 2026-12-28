@@ -60,7 +60,7 @@ namespace Dis21.PcFacile
         static string DossierVersions { get { return Path.Combine(Actions.DossierInstallation, "versions"); } }
         // Vrai quand c'est une version rangée dans versions\ qui tourne.
         public static bool Rangee { get { return Installee && Ici.StartsWith(Path.GetFullPath(DossierVersions) + "\\", StringComparison.OrdinalIgnoreCase); } }
-        static string Ici { get { return Path.GetFullPath(Application.ExecutablePath); } }
+        static readonly string Ici = Path.GetFullPath(Process.GetCurrentProcess().MainModule.FileName);   // sans Windows Forms : voir Main
 
         static bool Meme(string a, string b) { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
 
@@ -71,7 +71,7 @@ namespace Dis21.PcFacile
         }
 
         // Le programme à faire démarrer avec Windows : toujours celui qui est installé, jamais une version rangée à côté.
-        public static string CheminDurable { get { return Installee && File.Exists(Principal) ? Principal : Application.ExecutablePath; } }
+        public static string CheminDurable { get { return Installee && File.Exists(Principal) ? Principal : Ici; } }
 
         // ------------------------------------------------------------ au démarrage : passer la main à la plus récente
 
@@ -113,6 +113,7 @@ namespace Dis21.PcFacile
                     finally { lanceur.ReleaseMutex(); }
                 }
                 if (dossierLance == null) return false;
+                EcranAttente.Fermer();   // son accueil est là
                 using (lancee) if (TientDebout(lancee, dossierLance)) return true;
                 return Relayer(nom, args);   // fini en quelques tours : après deux échecs elle est abandonnée, puis vient la précédente
             }
@@ -172,8 +173,13 @@ namespace Dis21.PcFacile
             int essais = 0;
             if (File.Exists(compteur) && !int.TryParse(File.ReadAllText(compteur).Trim(), out essais)) essais = 1;
             if (essais >= (File.Exists(Path.Combine(dossier, "confirmee.txt")) ? EssaisConfirmee : EssaisMax)) { Abandonner(dossier, essais + " démarrages ratés"); return false; }
-            string raison = Controler(dossier);
-            if (raison != null) { Abandonner(dossier, raison); return false; }
+            string repere = Path.Combine(dossier, "controlee.txt"), etat = Etat(dossier);
+            if (essais > 0 || !File.Exists(Path.Combine(dossier, "confirmee.txt")) || !File.Exists(repere) || File.ReadAllText(repere) != etat)
+            {
+                string raison = Controler(dossier);
+                if (raison != null) { Abandonner(dossier, raison); return false; }
+                File.WriteAllText(repere, etat);
+            }
             File.WriteAllText(compteur, (essais + 1).ToString());   // sans pouvoir compter (disque plein), on ne tente rien : l'exception fait passer à la suivante, sinon au programme installé
 
             string nomSignal = @"Local\DIS21-PcFacile-Vivante-" + Guid.NewGuid().ToString("N");
@@ -201,6 +207,27 @@ namespace Dis21.PcFacile
             }
         }
 
+        // Relire tout le programme à chaque allumage coûte cher sur un disque lent. Une version qui a déjà servi n'est relue en
+        // entier que si ses fichiers ont changé ou si son dernier démarrage a raté ; elle se recontrôle elle-même un peu plus tard (Surveiller). La signature garde
+        // de ce qui vient d'Internet ; quelqu'un qui peut écrire dans ce dossier peut de toute façon remplacer le programme installé.
+        static string Etat(string dossier)
+        {
+            string etat = "";
+            foreach (string nom in new string[] { NomExe, NomSignature })
+            {
+                FileInfo f = new FileInfo(Path.Combine(dossier, nom));
+                etat += f.Exists ? f.Length + " " + f.LastWriteTimeUtc.Ticks + " " : "absent ";
+            }
+            return etat;
+        }
+
+        // Programme installé d'avant la 3.2 : il ne sait pas s'arrêter quand Windows le lance en secours.
+        static bool AvantTache(string programme)
+        {
+            FileVersionInfo v = FileVersionInfo.GetVersionInfo(programme);
+            return new Version(v.FileMajorPart, v.FileMinorPart) < new Version(3, 2);
+        }
+
         static bool Abandonnee(string dossier) { return File.Exists(Path.Combine(dossier, "abandonnee.txt")); }
 
         static void Abandonner(string dossier, string raison)
@@ -223,11 +250,13 @@ namespace Dis21.PcFacile
         }
 
         // Elle tient debout (une minute, ou fermée normalement) : ce démarrage ne compte pas comme raté.
+        public static volatile bool EnPanne;
+
         public static void Confirmer()
         {
             try
             {
-                if (!Installee || Meme(Ici, Principal)) return;
+                if (EnPanne || !Installee || Meme(Ici, Principal)) return;
                 string dossier = Path.GetDirectoryName(Ici), marque = Path.Combine(dossier, "confirmee.txt");
                 File.Delete(Path.Combine(dossier, "essais.txt"));
                 if (File.Exists(marque)) return;
@@ -246,6 +275,13 @@ namespace Dis21.PcFacile
             {
                 Thread.Sleep(attenteVerification);   // laisser PC Facile démarrer tranquillement
                 try { Nettoyer(); } catch { }
+                try { if (Reglages.DossierEssai == null) Demarrage.Completer(CheminDurable, Rangee && AvantTache(Principal) ? Ici : CheminDurable); } catch (Exception ex) { Journal.Noter("démarrage : " + ex.Message); }
+                try
+                {
+                    string ici = Path.GetDirectoryName(Ici), raison = Rangee ? Controler(ici) : null;
+                    if (raison != null) Abandonner(ici, raison);
+                }
+                catch { }   // fichier occupé : la prochaine fois
                 string dernier = "";
                 while (true)
                 {

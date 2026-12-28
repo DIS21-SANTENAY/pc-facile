@@ -262,7 +262,7 @@ namespace Dis21.PcFacile
             cookies.Checked = reglages.RefusCookies;
             majAuto.Checked = reglages.MajAuto;
             aide.Text = reglages.AideDistance;
-            demarrage.Checked = Programme.Demo || Actions.DemarrageAutomatique();
+            demarrage.Checked = Programme.Demo || Demarrage.Actif();
             foreach (Tuile t in reglages.Tuiles)
             {
                 string icone = Array.IndexOf(Dessin.Noms, t.Icone) >= 0 ? t.Icone : "etoile";
@@ -306,7 +306,7 @@ namespace Dis21.PcFacile
             {
                 try
                 {
-                    if (demarrage.Checked != Actions.DemarrageAutomatique()) Actions.DemarrageAutomatique(demarrage.Checked, MiseAJourProgramme.CheminDurable);
+                    if (demarrage.Checked != Demarrage.Actif()) Demarrage.Regler(demarrage.Checked, MiseAJourProgramme.CheminDurable);
                 }
                 catch (Exception ex) { MessageBox.Show(this, "Démarrage avec Windows non modifié : " + ex.Message, "PC Facile"); }
                 if (!reglages.Enregistrer())

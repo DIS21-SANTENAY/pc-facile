@@ -169,6 +169,15 @@ namespace Dis21.PcFacile
             MoveWindow(f.Poignee, r.X, r.Y, r.Width, r.Height, true);
         }
 
+        // Vrai si c'est le bureau ou la barre des tâches qui a la main, pas la fenêtre d'un programme.
+        public static bool BureauDevant()
+        {
+            StringBuilder classe = new StringBuilder(100);
+            GetClassName(GetForegroundWindow(), classe, 100);
+            string c = classe.ToString();
+            return c.Length == 0 || c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd";
+        }
+
         public static string ProgrammeDevant()
         {
             try

@@ -36,7 +36,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zipMail = Join-Path ([IO.Path]::GetTempPath()) ('pcfacile-mail-' + [Guid]::NewGuid().ToString('N') + '.zip')
 [IO.Compression.ZipFile]::CreateFromDirectory($mail, $zipMail)
 
-$fichiers = 'Marque.cs', 'Dessin.cs', 'Reglages.cs', 'Actions.cs', 'Moteur.cs', 'MiseAJour.cs', 'MiseAJourProgramme.cs', 'Systeme.cs', 'Fichiers.cs', 'Pages.cs', 'Navigateur.cs', 'Question.cs', 'Accueil.cs', 'AccueilInternet.cs', 'AccueilFichiers.cs', 'Courrier.cs', 'AccueilCourrier.cs', 'Lecons.cs', 'AccueilLecons.cs', 'AccueilJeux.cs', 'BoutonAccueil.cs', 'FenetreReglages.cs', 'FenetreCompte.cs', 'Programme.cs' |
+$fichiers = 'Marque.cs', 'Depart.cs', 'Dessin.cs', 'Reglages.cs', 'Actions.cs', 'Moteur.cs', 'MiseAJour.cs', 'MiseAJourProgramme.cs', 'Systeme.cs', 'Fichiers.cs', 'Pages.cs', 'Navigateur.cs', 'Question.cs', 'Accueil.cs', 'AccueilInternet.cs', 'AccueilFichiers.cs', 'Courrier.cs', 'AccueilCourrier.cs', 'Lecons.cs', 'AccueilLecons.cs', 'AccueilJeux.cs', 'BoutonAccueil.cs', 'FenetreReglages.cs', 'FenetreCompte.cs', 'Programme.cs' |
     ForEach-Object { Join-Path $source $_ }
 
 # La signature d'avant ne vaut plus rien pour le programme qui va être compilé : resigner avec signer.ps1 avant de publier.

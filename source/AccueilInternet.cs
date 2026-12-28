@@ -14,7 +14,9 @@ namespace Dis21.PcFacile
     {
         const string EspaceInternet = "internet";
 
-        bool internetIntegre;
+        bool? internetForce;   // captures, ou moteur tombé en panne
+        // Attend le moteur s'il se prépare encore : à ne pas appeler en dessinant l'accueil.
+        bool internetIntegre { get { return internetForce ?? Moteur.Pret; } set { internetForce = value; } }
         Navigateur navigateur;
         readonly Dictionary<string, DateTime> ouvertDepuis = new Dictionary<string, DateTime>();   // espace : dernière ouverture
         Papier papierLu;

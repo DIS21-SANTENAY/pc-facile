@@ -38,6 +38,7 @@ namespace Dis21.PcFacile
             {
                 try
                 {
+                    if (!Moteur.Pret) return;
                     Moteur.UblockPret.Wait();
                     if (Moteur.Racine == null || Moteur.DossierUblock == null) return;
                     if (!forcer) Thread.Sleep(90000);   // laisser PC Facile démarrer tranquillement

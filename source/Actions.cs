@@ -18,8 +18,6 @@ namespace Dis21.PcFacile
 {
     static class Actions
     {
-        const string CleDemarrage = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        const string NomDemarrage = "PC Facile";
 
         // Ouvre la cible d'un bouton. Renvoie faux (avec la raison) si rien n'a pu être ouvert.
         public static bool Ouvrir(string cible, out string erreur)
@@ -193,25 +191,6 @@ namespace Dis21.PcFacile
             Process.Start(arret);
         }
 
-        public static bool DemarrageAutomatique()
-        {
-            try
-            {
-                using (RegistryKey cle = Registry.CurrentUser.OpenSubKey(CleDemarrage))
-                    return cle != null && cle.GetValue(NomDemarrage) != null;
-            }
-            catch { return false; }
-        }
-
-        public static void DemarrageAutomatique(bool actif, string programme)
-        {
-            using (RegistryKey cle = Registry.CurrentUser.CreateSubKey(CleDemarrage))
-            {
-                if (actif) cle.SetValue(NomDemarrage, "\"" + programme + "\"");
-                else if (cle.GetValue(NomDemarrage) != null) cle.DeleteValue(NomDemarrage);
-            }
-        }
-
         public static string DossierInstallation
         {
             get { return Reglages.DossierEssai != null ? Path.Combine(Reglages.DossierEssai, "programme") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\DIS21\PC Facile"); }
@@ -252,7 +231,7 @@ namespace Dis21.PcFacile
                 Remplacer(actuel, cible);
                 MiseAJourProgramme.Oublier();   // les versions rangées avant ne doivent pas passer devant celle-ci
             }
-            DemarrageAutomatique(true, cible);
+            Demarrage.Regler(true, cible);
             try
             {
                 string raccourci = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "PC Facile.lnk");

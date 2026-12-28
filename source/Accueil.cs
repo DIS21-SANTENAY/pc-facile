@@ -136,7 +136,6 @@ namespace Dis21.PcFacile
             champRecherche.MouseUp += delegate { if (champRecherche.SelectionLength == 0 && !rechercheTouchee) champRecherche.SelectAll(); rechercheTouchee = true; };
             champRecherche.LostFocus += delegate { rechercheTouchee = false; };
             Controls.Add(champRecherche);
-            internetIntegre = Moteur.Pret;
             PreparerCourrier();
             PreparerLecons();
 
@@ -173,10 +172,14 @@ namespace Dis21.PcFacile
 
         // ---------------------------------------------------------------- navigation
 
-        public void Montrer()
+        public void Montrer() { Montrer(false); }
+
+        // « memePage » : passer devant sans quitter la page où elle est.
+        public void Montrer(bool memePage)
         {
             if (IsDisposed) return;
-            if (InvokeRequired) { BeginInvoke(new MethodInvoker(Montrer)); return; }
+            if (InvokeRequired) { BeginInvoke(new MethodInvoker(delegate { Montrer(memePage); })); return; }
+            if (memePage && Visible && WindowState != FormWindowState.Minimized) { PasserDevant(); return; }
             if (!Visible) Show();
             FermerGuide();
             surWindows = false;
@@ -190,23 +193,86 @@ namespace Dis21.PcFacile
 
         // Windows refuse le premier plan à un programme lancé en arrière-plan : on se rattache
         // un instant à la fenêtre qui a la main pour pouvoir la prendre.
+        [DllImport("user32.dll")]
+        static extern IntPtr SendMessageTimeout(IntPtr f, uint message, IntPtr w, IntPtr l, uint options, uint delai, out IntPtr r);
+
+        // Se rattacher à une fenêtre figée nous figerait avec elle, et c'est à l'allumage que les programmes se figent le plus.
+        static bool Repond(IntPtr f) { IntPtr r; return SendMessageTimeout(f, 0, IntPtr.Zero, IntPtr.Zero, 2, 100, out r) != IntPtr.Zero; }
+
         void PrendreLaMain()
         {
             IntPtr devant = GetForegroundWindow();
             if (devant == Handle) return;
             uint filDevant = GetWindowThreadProcessId(devant, IntPtr.Zero), notreFil = GetCurrentThreadId();
-            bool rattache = filDevant != 0 && filDevant != notreFil && AttachThreadInput(notreFil, filDevant, true);
+            bool rattache = filDevant != 0 && filDevant != notreFil && Repond(devant) && AttachThreadInput(notreFil, filDevant, true);
             BringWindowToTop(Handle);
             SetForegroundWindow(Handle);
             SetFocus(Handle);   // sans cela, la fenêtre est devant mais le clavier ne lui parvient pas
             if (rattache) AttachThreadInput(notreFil, filDevant, false);
         }
 
+        void PasserDevant()
+        {
+            TopMost = true; TopMost = false;
+            PrendreLaMain();
+        }
+
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            TopMost = true; TopMost = false;
-            PrendreLaMain();
+            PasserDevant();
+        }
+
+        // ---------------------------------------------------------------- juste après l'allumage
+
+        readonly System.Diagnostics.Stopwatch depuisOuverture = System.Diagnostics.Stopwatch.StartNew();
+        readonly uint saisieAvant = DerniereSaisie();
+        DateTime prochainRappel;
+        bool suitePrete;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct Saisie { public int Taille; public uint Heure; }
+        [DllImport("user32.dll")]
+        static extern bool GetLastInputInfo(ref Saisie s);
+        static uint DerniereSaisie()
+        {
+            Saisie s = new Saisie();
+            s.Taille = 8;
+            return GetLastInputInfo(ref s) ? s.Heure : 0;
+        }
+
+        // PC Facile s'affiche avant la barre des tâches, le bureau et les autres programmes, qui viennent ensuite se poser
+        // dessus. Tant que la personne n'a touché ni souris ni clavier, il repasse devant ; ensuite, seulement devant le bureau.
+        void ResterDevant(DateTime maintenant)
+        {
+            if (!Programme.AuDemarrage || depuisOuverture.Elapsed.TotalSeconds > 120 || maintenant < prochainRappel) return;
+            if (surWindows || reglagesOuverts || WindowState == FormWindowState.Minimized || GetForegroundWindow() == Handle) return;
+            if (DerniereSaisie() != saisieAvant && !Fenetres.BureauDevant()) return;
+            prochainRappel = maintenant.AddSeconds(1);
+            PasserDevant();
+        }
+
+        // Une fois l'accueil affiché : le moteur d'Internet et les bibliothèques de mail se chargent en arrière-plan.
+        public void PreparerLaSuite()
+        {
+            if (suitePrete) return;
+            bool mails = CompteMail.Existe;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                try { if (Moteur.Pret && mails) Bibliotheques.Charger("MimeKit", "MailKit"); } catch { }
+                try { BeginInvoke(new MethodInvoker(FinirPreparation)); } catch (InvalidOperationException) { }
+            });
+        }
+
+        // Un bouton choisi avant la fin : on le dit, et on attend.
+        void FinirPreparation()
+        {
+            if (suitePrete) return;
+            if (!Moteur.Fini) { Bulle("Un petit instant, l'ordinateur vient de s'allumer."); Update(); }
+            bool pret = Moteur.Pret;
+            suitePrete = true;
+            ReglerBoite();
+            if (pret) Invalidate();
         }
 
         void AllerA(Page nouvelle)
@@ -298,6 +364,7 @@ namespace Dis21.PcFacile
                 AllerA(Page.Accueil);
                 Bulle("L'ordinateur est resté allumé.", true);
             }
+            ResterDevant(maintenant);
             TicInternet(maintenant);
             TicCourrier(maintenant);
         }
@@ -317,7 +384,8 @@ namespace Dis21.PcFacile
         {
             if (t == derniereTuile && DateTime.Now < bloqueJusqua) return;
             derniereTuile = t;
-            bloqueJusqua = DateTime.Now.AddSeconds(2.5);
+            FinirPreparation();
+            bloqueJusqua = DateTime.Now.AddSeconds(2.5);   // après l'attente : les clics faits pendant ce temps arrivent maintenant
             string cible = (t.Cible ?? "").Trim();
             string simple = cible.ToLowerInvariant();
 
@@ -340,7 +408,9 @@ namespace Dis21.PcFacile
             FenetreOuverte deja = cible.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Fenetres.Trouver(cible) : null;
             if (deja != null) { Bulle("C'était déjà ouvert, le voici."); Fenetres.Ramener(deja); return; }
             string erreur;
-            if (Actions.Ouvrir(cible, out erreur)) { Bulle(annonce); return; }
+            bool ouvert = Actions.Ouvrir(cible, out erreur);
+            bloqueJusqua = DateTime.Now.AddSeconds(2.5);   // de même pour ceux faits pendant l'ouverture
+            if (ouvert) { Bulle(annonce); return; }
             Journal.Noter("un bouton ne s'ouvre pas : " + erreur);
             Bulle("Ce bouton ne répond pas. Appelez DIS21 au " + Marque.Telephone + ".", true);
         }
@@ -532,6 +602,7 @@ namespace Dis21.PcFacile
                     PreparerCourrier();   // le compte de messagerie vient peut-être de changer
                     if (fenetre.Quitter)
                     {
+                        Demarrage.NoterQuitte();
                         fermetureAutorisee = true;
                         Close();
                         return;
