@@ -68,13 +68,29 @@ garder son adresse.
 **Mes photos** et **Mes papiers** : les plus récents d'abord, en grand, sans passer par l'Explorateur de
 Windows. Un papier (PDF, texte, image) se lit et s'imprime dans PC Facile.
 
-**Apprendre** : neuf leçons de quelques minutes pour oser se servir de Windows : la souris, le clavier,
-les fenêtres, le bureau, les dossiers, écrire et garder une lettre, Internet sans se perdre, reconnaître
-une arnaque, les mots de passe. Des explications courtes avec un dessin, des exercices sans risque, des
-questions toujours expliquées, et des gestes **dans le vrai Windows**, accompagnés d'un petit panneau qui
-devient vert quand c'est réussi. On s'arrête et on reprend quand on veut, rien n'est noté.
+**Apprendre** : trente-six leçons de quelques minutes, rangées en six thèmes, et neuf jeux.
+
+- Premiers pas : la souris, le clavier, les fenêtres, le bureau, les mots de l'ordinateur, mieux voir et
+  mieux entendre, quand ça coince
+- Papiers et photos : les dossiers, écrire une lettre, les photos, la clé USB, imprimer, retrouver un papier
+- Internet : s'y repérer, bien chercher, onglets et favoris, télécharger, remplir un formulaire, les vidéos
+- Les mails : lire, écrire et répondre, joindre une photo, trier
+- En sécurité : les arnaques, les mots de passe, les faux mails, les fausses alertes, les textos et appels
+  pièges, les mises à jour et la sauvegarde
+- Tous les jours : les achats, les démarches, la banque, la santé, l'appel avec l'image, préparer un trajet,
+  l'intelligence artificielle
+
+Des explications courtes avec un dessin, des écrans dessinés où l'on cherche le bon endroit, des questions
+toujours expliquées, et des gestes **dans le vrai Windows**, accompagnés d'un petit panneau qui devient vert
+quand c'est réussi. Chaque nouvelle leçon contient des jeux : retrouver des paires, trier, remettre dans
+l'ordre, deviner un mot. **Les jeux** reprennent tout cela pour le plaisir, avec des ballons à éclater, des
+puzzles et la chasse aux lettres du clavier. On s'arrête et on reprend quand on veut : ni chronomètre, ni
+note, ni point perdu.
 
 ![Apprendre](captures/apprendre.png)
+![Les jeux](captures/apprendre-les-jeux.png)
+![Où est-ce ?](captures/jeu-ou-est-ce.png)
+![Trier les messages](captures/jeu-trier.png)
 ![Un exercice](captures/lecon-geste.png)
 ![Une question](captures/lecon-quiz-reussi.png)
 ![Le panneau dans Windows](captures/guide-windows.png)
@@ -158,6 +174,30 @@ faire dans l'ordre. PC Facile surveille le retour de la connexion et prévient.
 
 **Quitter PC Facile** (dans les réglages) rend le bureau Windows habituel.
 
+Pour installer une version à la main sur un poste qui a déjà PC Facile : **Quitter PC Facile** d'abord
+(sinon c'est l'ancien, encore ouvert, qui revient devant), lancer le nouveau, puis **Installer sur ce poste**.
+Les réglages, le carnet et le compte de messagerie sont gardés.
+
+### Les mises à jour
+
+Depuis la version 3.1, PC Facile installé sur un poste se met à jour tout seul. Une fois par semaine, il regarde
+les [Releases](https://github.com/DIS21-SANTENAY/pc-facile/releases) de ce dépôt. Une version publiée depuis au
+moins trois jours est téléchargée, sa signature est vérifiée, et elle sert au démarrage suivant. La personne n'a
+rien à faire et ne voit aucune question.
+
+- **Si la nouvelle version ne démarre pas, s'arrête ou se fige dans la minute**, la précédente s'ouvre à sa place. Après deux démarrages ratés, elle
+  n'est plus essayée ; la version suivante le sera.
+- **Le programme installé n'est jamais remplacé** : les nouvelles versions se rangent à côté, dans `versions\`.
+  Une coupure de courant ne peut pas laisser le poste sans programme.
+- **Mettre PC Facile à jour tout seul**, dans les réglages : décochée, le poste garde la version en service. Une
+  version arrivée toute seule et pas encore utilisée est effacée.
+- **Version ..., chercher plus récent...** cherche tout de suite, sans attendre les trois jours.
+- Une version installée à la main passe devant celles qui étaient rangées.
+- Le programme lancé depuis une clé USB, sans installation, ne se met pas à jour.
+- Les postes en version 3.0 ou plus ancienne ne savent pas le faire : y installer la 3.1 à la main, une fois.
+
+Ce qui s'est passé est noté dans `journal.txt`, aux lignes « mise à jour ».
+
 ![Réglages](captures/reglages.png)
 
 ### Régler la messagerie
@@ -178,7 +218,8 @@ Sans compte réglé, le bouton Mes mails ouvre le logiciel de messagerie du post
 
 ### Les boutons de l'accueil
 
-Chaque bouton a un libellé, une icône et une cible :
+**Changer ce qui s'ouvre...** propose tout ce qu'un bouton peut ouvrir, sans rien taper, et la ligne
+**Remettre comme à l'origine** quand un bouton d'office a été modifié. La cible peut aussi s'écrire à la main :
 
 | Cible | Ce qui s'ouvre |
 | --- | --- |
@@ -212,6 +253,7 @@ Les réglages sont dans `%APPDATA%\DIS21\PC Facile\reglages.txt`, un fichier tex
     zoom_internet=125
     bloqueur_pub=oui
     refus_cookies=oui
+    maj_auto=oui
     tuile=oui|Internet|internet|internet:
     tuile=oui|Mes mails|mail|mail:auto
 
@@ -231,10 +273,14 @@ Pour bloquer d'autres domaines sur un poste, ajouter un fichier `bloquer.txt` da
     PcFacile.exe --demo                 démonstration : réglages fictifs (Françoise), rien n'est ouvert,
                                         fermé, envoyé ni enregistré ; Alt+F4 ferme le programme
     PcFacile.exe --captures DOSSIER     enregistre une image de chaque écran dans DOSSIER
+    PcFacile.exe --captures DOSSIER --echelle 150    fenêtres de réglages comme sur un Windows réglé à 150 %
+    PcFacile.exe --captures DOSSIER --toutes-les-lecons    en plus, une image de chaque étape des leçons
     PcFacile.exe --demo --ouvrir URL    ouvre directement cette page dans Internet
     PcFacile.exe --demo --ouvrir pcfacile:ublock    ouvre les réglages d'uBlock
     PcFacile.exe --demo --maj-ublock    vérifie tout de suite la mise à jour d'uBlock
     PcFacile.exe --demo --sans-ublock   navigateur sans uBlock (pour comparer)
+    PcFacile.exe --demo --dossier D --essai-maj http://127.0.0.1:8000   mise à jour depuis un faux GitHub de ce poste,
+                                        pour une copie posée dans D\programme ; la signature reste exigée
     PcFacile.exe --demo --sans-internet se comporte comme si la connexion était coupée
     PcFacile.exe --demo --messagerie 8143 8025   vraie lecture et vrai envoi sur une messagerie de test
                                         de ce poste (127.0.0.1, ports IMAP et SMTP)
@@ -257,6 +303,24 @@ compilation dans le fichier `cle-aide.txt`, à côté de `compiler.ps1`, exclu d
 le programme compile, mais le bouton ne peut pas envoyer de demande et renvoie vers le téléphone.
 KLARIO et le relais de dis21.fr n'en connaissent que l'empreinte SHA-256.
 
+## Publier une version
+
+1. Changer `Version` dans `source/Programme.cs`, trois nombres, par exemple `3.2.0`.
+2. Compiler avec `compiler.ps1`, essayer, puis signer (à refaire après chaque compilation) :
+
+       powershell -ExecutionPolicy Bypass -File signer.ps1
+
+3. Créer la Release `v3.2.0` avec **les deux fichiers**, `PcFacile.exe` et `PcFacile.exe.sig`. Sans le second,
+   aucun poste ne se met à jour.
+
+Les postes attendent trois jours avant de la prendre. Un défaut découvert entre-temps : supprimer la Release, ou la
+marquer « pre-release ». Les postes qui l'ont déjà ne reviennent pas en arrière : publier une version corrigée, avec
+un numéro plus grand.
+
+**La clé privée de signature n'est pas dans le dépôt.** Elle est sur le poste de DIS21, dans
+`..\pc-facile-signature\cle-privee.xml`. Une version publiée par quelqu'un qui aurait volé le compte GitHub serait
+refusée par tous les postes. Perdue, il faudrait repasser sur chacun avec une nouvelle clé : en garder une copie à l'abri.
+
 | Fichier | Rôle |
 | --- | --- |
 | `source/Programme.cs` | point d'entrée, une seule copie à la fois, mode démonstration, captures |
@@ -264,12 +328,15 @@ KLARIO et le relais de dis21.fr n'en connaissent que l'empreinte SHA-256.
 | `source/AccueilInternet.cs`, `AccueilFichiers.cs`, `Question.cs`, `Pages.cs`, `Fichiers.cs` | Internet, Mes photos, Mes papiers, les questions, Mes pages |
 | `source/AccueilCourrier.cs`, `Courrier.cs` | les écrans de mail et du carnet ; IMAP, SMTP, compte, carnet, préparation des envois |
 | `source/AccueilLecons.cs`, `Lecons.cs`, `lecons.json` | les écrans et exercices des leçons ; le panneau dans Windows et ses contrôles ; le contenu |
+| `source/AccueilJeux.cs`, `scenes.txt` | les huit sortes de jeux ; les écrans dessinés, décrits en texte |
 | `source/FenetreCompte.cs` | le réglage de la messagerie par le technicien |
 | `source/Systeme.cs` | fenêtres ouvertes, connexion, journal |
 | `source/mail/` | MailKit et MimeKit 4.18.2, BouncyCastle 2.7.0 et bibliothèques Microsoft (paquets NuGet), licences dans `LICENSE.txt` |
 | `source/Navigateur.cs` | le navigateur intégré et ses protections (publicités, cookies, fenêtres, téléchargements...) |
 | `source/Moteur.cs` | dépose et charge les bibliothèques WebView2 et uBlock, choisit la version d'uBlock en service |
 | `source/MiseAJour.cs` | mise à jour automatique d'uBlock Origin Lite |
+| `source/MiseAJourProgramme.cs`, `cle-maj.xml` | mise à jour automatique de PC Facile, et la clé publique qui vérifie les signatures |
+| `signer.ps1` | signe le programme avant de le publier |
 | `source/ublock/` | uBlock Origin Lite tel que publié (`ublock.zip`), sa licence GPL 3 et la façon de le mettre à jour |
 | `source/pubs.txt` | les domaines publicitaires bloqués |
 | `source/webview2/` | bibliothèques WebView2 1.0.4314.35 (paquet NuGet Microsoft.Web.WebView2, licence BSD dans `LICENSE.txt`) |

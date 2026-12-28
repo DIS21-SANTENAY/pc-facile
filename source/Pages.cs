@@ -136,9 +136,8 @@ namespace Dis21.PcFacile
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96, 96);
-            Font = new Font("Segoe UI", 9.75f);
+            AutoScaleMode = AutoScaleMode.None;   // mise à l'échelle par Echelle.Ajuster, en fin de constructeur
+            Font = Echelle.Police(13);
             BackColor = Color.White;
             ClientSize = new Size(760, 400);
             Label aide = new Label();
@@ -161,6 +160,7 @@ namespace Dis21.PcFacile
             supprimer.Click += delegate { if (grille.CurrentRow != null && !grille.CurrentRow.IsNewRow) grille.Rows.Remove(grille.CurrentRow); };
             Controls.AddRange(new Control[] { aide, grille, ok, annuler, supprimer });
             CancelButton = annuler;
+            Echelle.Ajuster(this);
         }
 
         void Valider()

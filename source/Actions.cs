@@ -214,7 +214,28 @@ namespace Dis21.PcFacile
 
         public static string DossierInstallation
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\DIS21\PC Facile"); }
+            get { return Reglages.DossierEssai != null ? Path.Combine(Reglages.DossierEssai, "programme") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\DIS21\PC Facile"); }
+        }
+
+        // Écrit d'abord à côté, puis remplace d'un coup : une copie ratée (clé USB fatiguée, disque plein) laisse l'ancien programme intact.
+        static void Remplacer(string source, string cible)
+        {
+            string neuf = cible + ".tmp", ancien = cible + ".ancien";
+            try
+            {
+                MiseAJourProgramme.Ecrire(neuf, File.ReadAllBytes(source));
+                if (File.Exists(cible))
+                {
+                    File.SetAttributes(cible, FileAttributes.Normal);
+                    File.Replace(neuf, cible, ancien);
+                }
+                else File.Move(neuf, cible);
+            }
+            finally
+            {
+                try { File.Delete(neuf); } catch { }
+                try { if (File.Exists(cible)) File.Delete(ancien); } catch { }
+            }
         }
 
         // Copie le programme dans le profil de la personne (aucun droit d'administrateur nécessaire),
@@ -225,8 +246,12 @@ namespace Dis21.PcFacile
             string cible = Path.Combine(dossier, "PcFacile.exe");
             string actuel = Application.ExecutablePath;
             Directory.CreateDirectory(dossier);
-            if (!string.Equals(Path.GetFullPath(actuel), Path.GetFullPath(cible), StringComparison.OrdinalIgnoreCase))
-                File.Copy(actuel, cible, true);
+            if (!string.Equals(Path.GetFullPath(actuel), Path.GetFullPath(cible), StringComparison.OrdinalIgnoreCase)
+                && !(MiseAJourProgramme.Rangee && File.Exists(cible)))   // une version rangée dans versions\ tourne : le programme installé est déjà là
+            {
+                Remplacer(actuel, cible);
+                MiseAJourProgramme.Oublier();   // les versions rangées avant ne doivent pas passer devant celle-ci
+            }
             DemarrageAutomatique(true, cible);
             try
             {

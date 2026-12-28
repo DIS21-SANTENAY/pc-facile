@@ -42,9 +42,11 @@ namespace Dis21.PcFacile
         public int ZoomInternet = 125;         // taille des pages web, en pourcentage
         public bool BloqueurPub = true;        // publicités bloquées dans le navigateur intégré
         public bool RefusCookies = true;       // bandeaux de cookies refusés automatiquement
+        public bool MajAuto = true;            // PC Facile se met à jour tout seul
         public int VersionReglages = 3;        // lu à 0 dans un fichier d'avant la version 3
         public List<Tuile> Tuiles = new List<Tuile>();
 
+        readonly List<string> inconnues = new List<string>();   // lignes écrites par une version plus récente : gardées telles quelles
         public static string DossierEssai;     // --dossier : réglages rangés ailleurs, pour les essais
 
         public static string Dossier
@@ -173,11 +175,13 @@ namespace Dis21.PcFacile
                         case "zoom_internet": int zoom; if (int.TryParse(valeur, out zoom)) r.ZoomInternet = Math.Max(80, Math.Min(250, zoom)); break;
                         case "bloqueur_pub": r.BloqueurPub = Oui(valeur); break;
                         case "refus_cookies": r.RefusCookies = Oui(valeur); break;
+                        case "maj_auto": r.MajAuto = Oui(valeur); break;
                         case "version": int.TryParse(valeur, out r.VersionReglages); break;
                         case "tuile":
                             string[] parts = valeur.Split(new char[] { '|' }, 4);
                             if (parts.Length == 4) r.Tuiles.Add(new Tuile(Oui(parts[0]), parts[1].Trim(), parts[2].Trim(), parts[3].Trim()));
                             break;
+                        default: r.inconnues.Add(ligne); break;
                     }
                 }
                 return r;
@@ -209,7 +213,9 @@ namespace Dis21.PcFacile
                 t.AppendLine("zoom_internet=" + ZoomInternet);
                 t.AppendLine("bloqueur_pub=" + (BloqueurPub ? "oui" : "non"));
                 t.AppendLine("refus_cookies=" + (RefusCookies ? "oui" : "non"));
+                t.AppendLine("maj_auto=" + (MajAuto ? "oui" : "non"));
                 t.AppendLine("version=" + Math.Max(3, VersionReglages));
+                foreach (string inconnue in inconnues) t.AppendLine(inconnue);
                 foreach (Tuile tuile in Tuiles)
                     t.AppendLine("tuile=" + (tuile.Visible ? "oui" : "non") + "|" + tuile.Libelle.Replace("|", " ") + "|" + tuile.Icone + "|" + tuile.Cible);
                 return EcrireSurement(Fichier, t.ToString());

@@ -24,9 +24,8 @@ namespace Dis21.PcFacile
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96, 96);
-            Font = new Font("Segoe UI", 9.75f);
+            AutoScaleMode = AutoScaleMode.None;   // mise à l'échelle par Echelle.Ajuster, en fin de constructeur
+            Font = Echelle.Police(13);
             BackColor = Color.White;
             ClientSize = new Size(640, 470);
 
@@ -48,7 +47,7 @@ namespace Dis21.PcFacile
             essayer = Bouton("Essayer", 20, 272, 140, Essayer);
             Bouton("Importer un carnet...", 170, 272, 180, Importer);
             Label aide = new Label();
-            aide.Text = "Le mot de passe est chiffré par Windows pour cette session et ne quitte pas l'ordinateur, sauf vers la messagerie. Carnet : fichier .vcf ou .csv de Thunderbird, Outlook, Gmail ou d'un téléphone.";
+            aide.Text = "Le mot de passe est chiffré par Windows et ne va qu'à la messagerie. Carnet : fichier .vcf ou .csv de Thunderbird, Outlook, Gmail ou d'un téléphone.";
             aide.ForeColor = Marque.Gris;
             aide.SetBounds(20, 376, 600, 40);
             Controls.Add(aide);
@@ -66,6 +65,7 @@ namespace Dis21.PcFacile
             }
             else { nom.Text = nomClient; remarque.Text = "Saisissez l'adresse : les serveurs se remplissent tout seuls."; }
             adresse.Leave += delegate { if (adresse.Modified) { adresse.Modified = false; Deviner(); } };
+            Echelle.Ajuster(this);
         }
 
         void Ligne(string texte, int x, int y, int l, TextBox champ)

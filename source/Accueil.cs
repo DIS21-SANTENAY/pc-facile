@@ -328,7 +328,7 @@ namespace Dis21.PcFacile
             if (simple == "dossier:images" || simple == "dossier:photos") { OuvrirPhotos(); return; }
             if (simple == "mail:auto") { if (CourrierIci) OuvrirCourrier(); else OuvrirMails(t); return; }
             if (simple == "carnet:") { OuvrirCarnet(Page.Accueil); return; }
-            if (simple == "apprendre:") { AllerA(Page.Apprendre); return; }
+            if (simple == "apprendre:") { themeVu = ""; AllerA(Page.Apprendre); return; }
             if (simple == "windows:") { ProposerWindows(); return; }
             LancerProgramme(cible, "« " + t.Libelle + " » arrive, patientez un instant.");
         }
@@ -559,6 +559,7 @@ namespace Dis21.PcFacile
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
+            LacherExercice();
             appuiLogo = false;
             if (reglagesOuverts || !(reglages.BoutonAccueil || surWindows) || !Visible || IsDisposed) return;
             if (flottant.IsDisposed) flottant = new BoutonAccueil(this);
@@ -606,8 +607,10 @@ namespace Dis21.PcFacile
             bool saisie = ActiveControl is TextBox;
             if (!saisie)
             {
+                if (page == Page.Lecon && exercice != null && exercice.AuClavier && (msg.LParam.ToInt64() & 0x40000000) != 0) return true;   // une touche gardée enfoncée ne compte qu'une fois
                 if (touches == Keys.Tab || touches == Keys.Right || touches == Keys.Down) { Deplacer(1); return true; }
                 if (touches == (Keys.Shift | Keys.Tab) || touches == Keys.Left || touches == Keys.Up) { Deplacer(-1); return true; }
+                if (page == Page.Lecon && exercice != null && exercice.AuClavier && !etapeFaite && (touches == Keys.Space || (touches == Keys.Enter && selection < 0))) return base.ProcessCmdKey(ref msg, touches);   // la barre d'espace est une réponse
                 if ((touches == Keys.Enter || touches == Keys.Space) && selection >= 0 && selection < zones.Count)
                 {
                     zones[selection].Action();
@@ -646,12 +649,26 @@ namespace Dis21.PcFacile
             if (survol != -1) { survol = -1; Invalidate(); }
         }
 
+        Point appui;   // là où le bouton gauche a été enfoncé
+
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
             if (e.Button == MouseButtons.Left && cadreLogo.Contains(e.Location)) { appuiLogo = true; debutAppuiLogo = DateTime.Now; }
-            if (page == Page.Lecon && exercice != null && exercice.Appuyer(e.Location, e.Button, e.Clicks)) SuiteExercice();
+            if (e.Button == MouseButtons.Left) appui = e.Location;
+            if (page != Page.Lecon || exercice == null || !exercice.Appuyer(e.Location, e.Button, e.Clicks)) return;
+            if (exercice.EnColonnes) aideVue = false;   // un nouvel essai : le conseil demandé laisse la place à la réponse du jeu
+            SuiteExercice();
         }
+
+        // Windows retire la souris au programme (Alt+Tab, écran verrouillé) : ce qui était tenu se pose, sans être jugé.
+        protected override void OnMouseCaptureChanged(EventArgs e)
+        {
+            base.OnMouseCaptureChanged(e);
+            if (!Capture && (MouseButtons & MouseButtons.Left) == 0) LacherExercice();
+        }
+
+        void LacherExercice() { if (page == Page.Lecon && exercice != null && exercice.Lacher()) SuiteExercice(); }
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
@@ -671,7 +688,7 @@ namespace Dis21.PcFacile
             base.OnMouseClick(e);
             if (e.Button != MouseButtons.Left) return;
             int z = ZoneSous(e.Location);
-            if (z < 0) return;
+            if (z < 0 || !zones[z].Cadre.Contains(appui)) return;   // un glisser lâché sur un bouton n'est pas un clic
             if (depuisPage.ElapsedMilliseconds < 600) return;   // second clic d'un double-clic : la page vient de changer dessous
             clavier = false;
             selection = -1;
@@ -683,6 +700,7 @@ namespace Dis21.PcFacile
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (JeuSeul(e)) return;
             Dessiner(e.Graphics, ClientSize.Width, ClientSize.Height, false);
             PlacerChamps();
         }
@@ -1301,9 +1319,8 @@ namespace Dis21.PcFacile
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96, 96);
-            Font = new Font("Segoe UI", 10f);
+            AutoScaleMode = AutoScaleMode.None;   // mise à l'échelle par Echelle.Ajuster, en fin de constructeur
+            Font = Echelle.Police(13.33f);
             ClientSize = new Size(360, 150);
             Label l = new Label();
             l.Text = "Code du technicien :";
@@ -1314,6 +1331,7 @@ namespace Dis21.PcFacile
             Button annuler = new Button(); annuler.Text = "Annuler"; annuler.DialogResult = DialogResult.Cancel; annuler.SetBounds(248, 98, 92, 32);
             Controls.AddRange(new Control[] { l, champ, ok, annuler });
             AcceptButton = ok; CancelButton = annuler;
+            Echelle.Ajuster(this);
         }
     }
 }

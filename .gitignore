@@ -3,5 +3,11 @@ obj/
 # Le programme compilé est publié dans les Releases, pas dans l'historique
 *.exe
 
+# Signature du programme (signer.ps1) : publiée avec lui dans la Release
+*.sig
+
+# Clé privée de signature : elle vit hors du dépôt, et n'y entre jamais
+cle-privee*
+
 # Clé du bouton « Être rappelé » : lue à la compilation, jamais publiée
 cle-aide.txt

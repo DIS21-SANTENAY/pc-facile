@@ -1,4 +1,4 @@
-// Mise à jour automatique d'uBlock Origin Lite. Avec uBlock Lite, les listes de blocage sont rangées
+// Mise à jour automatique d'uBlock Origin Lite (celle de PC Facile est dans MiseAJourProgramme.cs). Avec uBlock Lite, les listes de blocage sont rangées
 // dans l'extension : pour les garder fraîches, il faut suivre ses versions (une tous les 3 à 6 jours).
 //
 // Une fois par semaine, en arrière-plan et sans rien demander à la personne :
@@ -55,12 +55,7 @@ namespace Dis21.PcFacile
         static void Verifier(bool forcer, bool toutes)
         {
             string repere = Path.Combine(Dossier, "derniere-verification.txt");
-            if (!forcer && File.Exists(repere))
-            {
-                DateTime derniere;
-                if (DateTime.TryParse(File.ReadAllText(repere).Trim(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out derniere)
-                    && (DateTime.UtcNow - derniere.ToUniversalTime()).TotalDays < IntervalleJours) return;
-            }
+            if (!forcer && !MiseAJourProgramme.Echue(repere, IntervalleJours)) return;
 
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;   // TLS 1.2
             object[] publiees = new JavaScriptSerializer().DeserializeObject(Encoding.UTF8.GetString(Lire(Versions, 2 * 1024 * 1024))) as object[];
@@ -148,7 +143,7 @@ namespace Dis21.PcFacile
             }
         }
 
-        static byte[] Lire(string adresse, long limite)
+        public static byte[] Lire(string adresse, long limite)
         {
             HttpWebRequest requete = (HttpWebRequest)WebRequest.Create(adresse);
             requete.UserAgent = "PcFacile (DIS21)";
@@ -166,17 +161,18 @@ namespace Dis21.PcFacile
                     copie.Write(tampon, 0, n);
                     if (copie.Length > limite) throw new InvalidDataException("fichier trop gros : " + adresse);
                 }
+                if (reponse.ContentLength >= 0 && copie.Length < reponse.ContentLength) throw new IOException("téléchargement interrompu : " + adresse);   // .NET ne le dit pas de lui-même
                 return copie.ToArray();
             }
         }
 
-        static string Texte(Dictionary<string, object> d, string cle)
+        public static string Texte(Dictionary<string, object> d, string cle)
         {
             object v;
             return d.TryGetValue(cle, out v) && v != null ? Convert.ToString(v, CultureInfo.InvariantCulture) : "";
         }
 
-        static bool Vrai(Dictionary<string, object> d, string cle)
+        public static bool Vrai(Dictionary<string, object> d, string cle)
         {
             object v;
             return d.TryGetValue(cle, out v) && v is bool && (bool)v;

@@ -1,0 +1,323 @@
+# Les écrans dessinés des leçons : illustrations (« scene:navigateur:adresse » entoure l'adresse) et jeu « Où est-ce ? ».
+# Chaque écran tient dans un cadre de 100 sur 60. Une ligne par élément, du fond vers le devant :
+#   genre | x y largeur hauteur | texte | repère | ce que c'est, dit quand on clique dessus par erreur
+# Un élément sans repère n'est qu'un décor.
+
+[bureau]
+ecran|0 0 100 60||fond|le bureau, l'écran de départ de Windows
+icone|5 3 8 8|corbeille|corbeille|la Corbeille
+texte|1 11 16 4|Corbeille|corbeille|la Corbeille
+dossier|4.5 17 9 9||dossier|un dossier posé sur le bureau
+texte|1 26 16 4|Vacances
+icone|5 32 8 8|documents
+texte|1 40.5 16 4|Factures
+barre|1.5 50.5 97 8||barre|la barre des tâches, la bande du bas
+carreaux|26 52 5 5||demarrer|le bouton Démarrer
+champ|33 52 20 5|Rechercher|recherche|la case de recherche de Windows
+dossier|56 51.5 6 6||explorateur|l'Explorateur de fichiers
+icone|65 52 5 5|internet|navigateur|le navigateur, pour aller sur Internet
+wifi|79 52.5 4 4||wifi|le signe du réseau Internet
+son|84.5 52.5 4 4||son|le réglage du son
+texte|89 51 9 7|10:30|heure|l'heure
+
+[navigateur]
+fenetre|0 0 100 60||fermer|la croix, qui ferme tout le navigateur
+onglet|2 1 23 6|La mairie|onglet|l'onglet de la page affichée
+ongletpale|26 1 23 6|Recettes|autre-onglet|un autre onglet, une autre page ouverte
+texte|50 1 5 6|+|nouvel-onglet|le plus, qui ouvre un nouvel onglet
+gauchef|2.5 9.5 4.5 4.5||precedent|la flèche Page précédente
+droitef|8.5 9.5 4.5 4.5||suivant|la flèche Page suivante
+tourne|14.5 9.5 4.5 4.5||actualiser|la flèche ronde, qui recharge la page
+champ|21 9 66 5.6|www.mairie-exemple.fr|adresse|la barre d'adresse
+icone|89 9.6 4.4 4.4|etoile|favori|l'étoile, qui garde la page dans les favoris
+points|94.5 9.5 4 4.5||menu|le menu du navigateur
+gras|5 18 50 6|Mairie de Beauval|titre|le titre de la page
+lien|5 26 30 4.6|Horaires d'ouverture|lien|un lien, qui mène à une autre page
+lien|5 32 30 4.6|Carte d'identité
+gris|5 40 48 16|
+photo|58 18 34 20||image|une image
+carte|58 41 34 16||annonce|une publicité
+texte|58 42 34 4|Annonce
+gras|61 47 28 5|Soldes sur les volets
+defile|95.5 17 3 41||defilement|la barre de défilement, pour descendre
+
+[recherche]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+champ|6 8 74 6.4|refaire sa carte d'identité|case|la case de recherche
+plein|82 8 13 6.4|Chercher|chercher|le bouton qui lance la recherche
+pale|6 17 88 12||annonce|une annonce : on a payé pour être en premier
+gauche|9 17.8 50 3.8|Annonce
+gras|9 21 82 5|Carte d'identité express, 49 euros
+gauche|9 25.3 60 3.4|papiers-rapides-exemple.com
+carte|6 31 88 12||officiel|le site officiel, en gouv.fr
+gras|9 32 82 5|Demander sa carte d'identité
+gauche|9 37.5 60 4|service-public.gouv.fr
+carte|6 45 88 12||forum|un site de discussion entre particuliers
+gras|9 46 82 5|Mon avis sur la mairie
+gauche|9 51.5 60 4|forum-exemple.fr
+
+[mails]
+page|0 0 100 60
+gras|3 2 30 8|Mes mails|titre|le titre de la page
+plein|38 2 21 8|Écrire un mail|ecrire|le bouton pour écrire un nouveau mail
+bouton|61 2 17 8|Mon carnet|carnet|votre carnet d'adresses
+bouton|80 2 17 8|Mails envoyés|envoyes|les mails que vous avez envoyés
+neuf|3 13 94 9||nouveau|un mail pas encore lu : il est entouré de bleu
+rondmail|5 14.7 5.6 5.6
+gras|13 13 24 9|Lucie
+gauche|38 13 34 9|Dimanche midi
+icone|75 15 5 5|trombone|trombone|le trombone : une photo ou un papier est joint
+gauche|84 13 12 9|10:02
+carte|3 24 94 9||lu|un mail déjà lu
+gauche|13 24 24 9|Mairie
+gauche|38 24 34 9|Repas de quartier
+gauche|84 24 12 9|Hier
+carte|3 35 94 9||louche|un mail d'un inconnu, qui presse
+gauche|13 35 24 9|Service Livraison
+gauche|38 35 40 9|Colis bloqué, dernier rappel
+gauche|84 35 12 9|Hier
+bouton|3 48 28 9|Plus récents|recents|le bouton des mails plus récents
+bouton|36 48 28 9|Revenir à l'accueil|accueil|le retour à l'accueil
+bouton|69 48 28 9|Plus anciens|anciens|le bouton des mails plus anciens
+
+[lire-mail]
+page|0 0 100 60
+plein|1 1 13 7|Accueil|accueil|le retour à l'accueil
+bouton|15.5 1 22 7|Revenir à mes mails|revenir|le retour à la liste des mails
+plein|39 1 14 7|Répondre|repondre|le bouton pour répondre
+bouton|54.5 1 15 7|Faire suivre|suivre|le bouton pour envoyer ce mail à une autre personne
+bouton|72 1 10 7|Jeter|jeter|le bouton qui jette le mail
+bouton|83.5 1 15.5 7|J'ai un doute|doute|le bouton à utiliser quand un mail paraît louche
+pale|0 10 100 10
+gras|2 10.2 45 5|Dimanche midi|sujet|le sujet du mail
+gauche|2 15.8 55 3.6|De Lucie (lucie@exemple.fr)|expediteur|l'expéditeur : qui a écrit, et son adresse
+bouton|63 12 17 6|Plus gros|gros|le bouton qui grossit le texte
+bouton|82 12 16 6|Imprimer|imprimer|le bouton pour imprimer
+gauche|2 22 8 6|Joint :
+bouton|11 22 26 6|Photo du sapin.jpg|joint|la photo jointe au mail
+para|4 31 80 14|Coucou maman, on vient dimanche midi avec les enfants. Je t'ai mis une photo du petit devant le sapin.|texte|le texte du mail
+gauche|4 47 40 5|Gros bisous, Lucie
+
+[ecrire-mail]
+page|0 0 100 60
+gras|3 1 40 6|Écrire un mail
+gras|3 8.5 8 6|À
+champ|14 8.5 62 6|Lucie|destinataire|la case du destinataire : à qui on écrit
+bouton|78 8.5 19 6|Mon carnet|carnet|votre carnet d'adresses
+gras|3 16.5 10 6|Sujet
+champ|14 16.5 83 6|Dimanche midi|sujet|le sujet, quelques mots qui résument
+carte|3 24.5 94 18||texte|la grande case où l'on écrit son mail
+para|5 25.5 88 14|Bonjour Lucie, avec plaisir pour dimanche. Je ferai la blanquette.
+bouton|3 44 22 6|Joindre une photo|photo|le bouton pour ajouter une photo
+bouton|27 44 22 6|Joindre un papier|papier|le bouton pour ajouter un papier
+bouton|3 52 33 7|Finir plus tard|plus-tard|le bouton qui garde le mail pour plus tard
+bouton|38 52 20 7|Tout effacer|effacer|le bouton qui efface tout le mail
+plein|60 52 37 7|Envoyer|envoyer|le bouton qui fait partir le mail
+
+[faux-mail]
+page|0 0 100 60
+pale|0 0 100 13
+gras|2 0.6 90 6|URGENT : votre compte sera fermé ce soir|urgence|le sujet qui presse et qui fait peur
+gauche|2 7.9 90 4.4|De securite@verif-exemple.com (Ma Banque)|expediteur|l'adresse de l'expéditeur, qui n'est pas celle de la banque
+gauche|4 16 60 5|Cher client, chère cliente,|bonjour|le bonjour sans votre nom
+para|4 22 90 11|Nous avons remarqué un problème. Confirmez votre numéro de carte et votre code secret pour garder votre compte.|demande|la demande de numéro de carte et de code
+rouge|28 36 44 8|Confirmer maintenant|bouton|le bouton qui mène au faux site
+gauche|4 48 60 5|Le service sécurité|signature|la signature, sans nom ni téléphone
+
+[explorateur]
+fenetre|0 0 100 60|Documents|fermer|la croix, qui ferme la fenêtre
+gauchef|2.5 9.5 4.5 4.5||precedent|la flèche pour revenir au dossier d'avant
+champ|10 9 52 5.6|Ce PC, Documents|chemin|l'endroit où vous êtes
+champ|65 9 32 5.6|Rechercher|recherche|la case pour chercher un fichier
+pale|0.6 17 24 42.4
+gauche|3 19 21 5|Bureau|bureau|le Bureau
+gauche|3 26 22 5|Téléchargements|telechargements|le dossier Téléchargements : ce qui vient d'Internet
+gauche|3 33 21 5|Documents|documents|le dossier Documents
+gauche|3 40 21 5|Images|images|le dossier Images : les photos
+gauche|3 50 21 5|Clé USB (E:)|cle|la clé USB, branchée sur l'ordinateur
+dossier|31 19 12 12||dossier|un dossier, qui contient d'autres feuilles
+texte|27 31 20 4.6|Factures
+feuille|56 19 9 12||fichier|un fichier : ici, une lettre
+texte|50 31 21 4.6|Lettre mairie
+photo|77 20 14 10||photo|une photo
+texte|74 31 20 4.6|Jardin
+dossier|31 39 12 12
+texte|27 51 20 4.6|Santé
+feuille|56 39 9 12
+texte|50 51 21 4.6|Recette
+
+[enregistrer]
+fenetre|0 0 100 60|Enregistrer sous|fermer|la croix, qui ferme sans enregistrer
+pale|0.6 7 24 52.4
+gauche|4 12 19 5|Bureau|bureau|le Bureau
+gauche|4 20 19 5|Documents|documents|le dossier Documents
+gauche|4 28 19 5|Images|images|le dossier Images
+dossier|31 11 12 12||dossier|un dossier déjà là
+texte|27 23 20 4.6|Factures
+gauche|28 37 18 6|Nom :
+champ|46 37 50 6|Lettre à la mairie|nom|la case du nom de la feuille
+plein|50 48 22 8|Enregistrer|enregistrer|le bouton qui garde la feuille
+bouton|74 48 22 8|Annuler|annuler|le bouton qui ne garde rien
+
+[formulaire]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+gras|6 8 60 6|Inscription au repas de quartier|titre|le titre du formulaire
+gauche|6 16.5 9 5.6|Nom
+champ|34 16.5 40 5.6|Durand|nom|la case du nom
+texte|15 16.5 3 5.6|*|etoile|la petite étoile : cette case est obligatoire
+champ|34 24 40 5.6|francoise@exemple.fr|courriel|la case de l'adresse mail
+gauche|6 24 26 5.6|Adresse mail *|courriel|la case de l'adresse mail
+champ|34 31.5 40 5.6|Poisson|liste|une liste : un clic montre les choix
+gauche|6 31.5 26 5.6|Repas|liste|une liste : un clic montre les choix
+bas|69 33 3.4 2.8
+case|6 40 4.4 4.4||case|une case à cocher
+gauche|12 39.4 70 5.6|J'accepte de recevoir les nouvelles du quartier|case|une case à cocher
+bouton|34 49 22 7.6|Annuler|annuler|le bouton qui abandonne
+plein|58 49 22 7.6|Envoyer|valider|le bouton qui envoie le formulaire
+
+[connexion]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+champ|14 1 60 5|ameli.fr|adresse|l'adresse du site, à vérifier d'abord
+gras|24 11 52 6|Se connecter
+gauche|24 18.5 50 4.6|Votre numéro de sécurité sociale
+champ|24 23.5 52 6|2 50 01 21 000 000|identifiant|la case de l'identifiant, ici le numéro de sécurité sociale
+gauche|24 31 40 4.6|Votre mot de passe
+champ|24 36 52 6|••••••••••|motdepasse|la case du mot de passe
+oeil|69.5 37 5 4||oeil|l'œil, qui montre le mot de passe tapé
+plein|24 45 52 6.6|Se connecter|connecter|le bouton pour entrer
+lien|24 53 32 4.6|Mot de passe oublié ?|oublie|le lien pour choisir un nouveau mot de passe
+
+[marchand]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+champ|14 1 60 5|www.jardin-exemple.fr|adresse|l'adresse du magasin
+gras|5 8 34 6|Au bon jardin|nom|le nom du magasin
+champ|40 8.5 36 5.6|Rechercher|recherche|la case pour chercher un article
+bouton|79 8 18 6.6|Panier (1)|panier|le panier : ce que vous avez choisi
+photo|5 18 36 28||photo|la photo de l'article
+gras|45 17 50 6|Sécateur léger|article|le nom de l'article
+gras|45 24 24 6|18,90 euros|prix|le prix
+gauche|45 31 52 4.6|Livraison : 4,50 euros, trois jours|livraison|le prix et le délai de la livraison
+gauche|45 36.5 50 4.6|Avis : 4 sur 5, 212 clients|avis|l'avis des autres clients
+plein|45 43 38 7|Ajouter au panier|ajouter|le bouton qui met l'article dans le panier
+lien|5 52 26 4.6|Mentions légales|mentions|les mentions légales : qui tient le magasin
+lien|40 52 30 4.6|Retours et remboursement|retours|les conditions pour rendre l'article
+
+[visio]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+nuit|0.6 6.4 98.8 53
+visage|32 10 36 36||proche|l'image de la personne que vous appelez
+texteblanc|30 9 40 5|Lucie
+nuage|76 9 20 15
+visage|80 10 12 12||moi|votre propre image, en petit
+rond|24 48 9 9||camera|la caméra : on vous voit, ou non
+camera|26 50 5 5
+rond|38 48 9 9||micro|le micro : on vous entend, ou non
+micro|40 50 5 5
+rond|52 48 9 9||son|le réglage du son
+son|54 50 5 5
+rondrouge|66 48 9 9||raccrocher|le bouton rouge, pour raccrocher
+croixblanche|68.7 50.7 3.6 3.6
+
+[imprimer]
+fenetre|0 0 100 60|Imprimer|fermer|la croix, qui ferme sans imprimer
+champ|26 10 28 5.6|Mon imprimante|imprimante|le choix de l'imprimante
+gauche|5 10 20 5.6|Imprimante|imprimante|le choix de l'imprimante
+champ|26 19 12 5.6|1|copies|le nombre de copies
+gauche|5 19 20 5.6|Copies|copies|le nombre de copies
+champ|26 28 28 5.6|Toutes|pages|le choix des pages à imprimer
+gauche|5 28 20 5.6|Pages|pages|le choix des pages à imprimer
+champ|26 37 28 5.6|Noir et blanc|couleur|le choix entre la couleur et le noir
+gauche|5 37 20 5.6|Couleur|couleur|le choix entre la couleur et le noir
+plein|5 49 23 8|Imprimer|imprimer|le bouton qui lance l'impression
+bouton|31 49 23 8|Annuler|annuler|le bouton qui annule
+pale|58 7 41.4 52.4
+feuille|65 10 27 40||apercu|l'aperçu : la feuille telle qu'elle sortira
+texte|60 52 37 5|Page 1 sur 2|combien|le nombre de pages
+
+[texto]
+telephone|29 0 42 60
+gras|33 5 34 5|06 00 00 00 00|numero|le numéro, inconnu, qui a écrit
+pale|32.5 12 35 26
+para|34 13 32 17|Votre colis est bloqué. Réglez 1,95 euro avant ce soir pour le recevoir :|message|le message qui presse
+lien|34 31.5 32 5|colis-exemple.com|lien|le lien piégé
+bouton|33 41 34 6|Répondre|repondre|la réponse, à éviter ici
+rouge|33 49 34 6|Supprimer|supprimer|le bouton qui efface le message
+
+[reglages]
+fenetre|0 0 100 60|Paramètres|fermer|la croix, qui ferme la fenêtre
+pale|0.6 7 27 52.4
+gauche|3 11 25 5|Système|systeme|la rubrique Système : l'écran et le son
+gauche|3 19 25 5|Réseau, Internet|reseau|la rubrique du réseau et du wifi
+gauche|3 27 25 5|Accessibilité|accessibilite|la rubrique Accessibilité, pour mieux voir et entendre
+gauche|3 35 25 5|Windows Update|misesajour|la rubrique des mises à jour
+gras|33 10 60 6|Taille du texte|titre|le titre de la rubrique ouverte
+texte|33 20 6 6|A
+curseur|41 20 42 6||curseur|le curseur : on le fait glisser vers la droite pour grossir
+textegros|85 18 10 10|A
+para|33 31 60 9|Voici comment le texte apparaîtra partout dans Windows.|exemple|l'exemple, qui montre la taille choisie
+plein|33 45 26 8|Appliquer|appliquer|le bouton qui applique la nouvelle taille
+
+[son]
+ecran|0 0 100 60
+barre|1.5 50.5 97 8
+son|84 52.5 4 4||icone|le petit haut-parleur, en bas à droite de l'écran
+wifi|78 52.5 4 4||wifi|le signe du réseau Internet
+texte|89 51 9 7|10:30|heure|l'heure
+carte|52 20 45 27
+wifibouton|55 23 11 8|Wifi|bouton-wifi|le bouton du wifi : bleu, il est allumé
+bouton|68 23 11 8|Avion|avion|le mode Avion : allumé, il coupe Internet
+curseur|63 33 30 5||lumiere|le réglage de la lumière de l'écran
+soleil|56 33.5 4 4||lumiere|le réglage de la lumière de l'écran
+curseur|63 40 30 5||volume|le réglage du son
+son|56 40.5 4 4||volume|le réglage du son
+
+[assistant]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+gras|5 8 50 6|Mon assistant|titre|le nom de l'assistant
+pale|38 16 57 8||question|la question que vous avez posée
+gauche|40 16 54 8|Comment enlever une tache de cerise ?
+carte|5 27 76 16||reponse|la réponse de l'assistant, à vérifier si c'est important
+para|7 28 72 14|Rincez vite à l'eau froide, puis tamponnez avec du vinaigre blanc avant de laver.
+champ|5 48 74 7|Écrivez votre question|case|la case où l'on écrit sa question
+plein|81 48 14 7|Envoyer|envoyer|le bouton qui envoie la question
+
+[alerte]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+gras|8 9 84 8|VIRUS DÉTECTÉ !|titre|le titre qui fait peur
+para|8 19 84 12|Votre ordinateur est bloqué. Ne l'éteignez pas. Appelez tout de suite notre support technique.|menace|la menace, faite pour vous affoler
+grosrouge|20 33 60 9|01 00 00 00 00|numero|le faux numéro : à ne jamais appeler
+rouge|30 46 40 8|Réparer maintenant|reparer|le bouton piégé
+
+[formulaire-erreur]
+fenetre|0 0 100 60||fermer|la croix, qui ferme la fenêtre
+gras|6 8 60 6|Inscription au repas de quartier|titre|le titre du formulaire
+gauche|6 16.5 9 5.6|Nom
+champ|34 16.5 40 5.6|Durand|nom|la case du nom
+texte|15 16.5 3 5.6|*|etoile|la petite étoile : cette case est obligatoire
+champ|34 24 40 5.6|francoise.exemple.fr|courriel|la case de l'adresse mail
+gauche|76 24 22 5.6|Non valide
+gauche|6 24 26 5.6|Adresse mail *|courriel|la case de l'adresse mail
+champ|34 31.5 40 5.6|Poisson|liste|une liste : un clic montre les choix
+gauche|6 31.5 26 5.6|Repas|liste|une liste : un clic montre les choix
+bas|69 33 3.4 2.8
+case|6 40 4.4 4.4||case|une case à cocher
+gauche|12 39.4 70 5.6|J'accepte de recevoir les nouvelles du quartier|case|une case à cocher
+bouton|34 49 22 7.6|Annuler|annuler|le bouton qui abandonne
+plein|58 49 22 7.6|Envoyer|valider|le bouton qui envoie le formulaire
+
+[mail-louche]
+page|0 0 100 60
+plein|1 1 13 7|Accueil|accueil|le retour à l'accueil
+bouton|15.5 1 22 7|Revenir à mes mails|revenir|le retour à la liste des mails
+plein|39 1 14 7|Répondre|repondre|le bouton pour répondre
+bouton|54.5 1 15 7|Faire suivre|suivre|le bouton pour envoyer ce mail à une autre personne
+bouton|72 1 10 7|Jeter|jeter|le bouton qui jette le mail
+bouton|83.5 1 15.5 7|J'ai un doute|doute|le bouton à utiliser quand un mail paraît louche
+pale|0 10 100 10
+gras|2 10.2 58 5|Offre valable aujourd'hui|sujet|le sujet du mail
+gauche|2 15.8 58 3.6|De promo@offres-exemple.com (Bonnes affaires)|expediteur|l'expéditeur, un inconnu
+bouton|63 12 17 6|Plus gros|gros|le bouton qui grossit le texte
+bouton|82 12 16 6|Imprimer|imprimer|le bouton pour imprimer
+gauche|2 22 8 6|Joint :
+bouton|11 22 26 6|Bon de commande.pdf|joint|la pièce jointe d'un inconnu : à ne pas ouvrir
+para|4 31 80 14|Cher client, votre cadeau vous attend. Ouvrez vite le bon de commande pour en profiter.|texte|le texte du mail

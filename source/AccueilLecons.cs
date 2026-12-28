@@ -1,7 +1,8 @@
 // Apprendre : de courtes leçons pour oser se servir de Windows, et le bouton discret « Aller sur Windows ».
-// Quatre sortes d'étapes :
+// Cinq sortes d'étapes :
 //   lire      une explication et un dessin
 //   geste     un exercice dessiné ici, sans aucun risque (cliquer, glisser, écrire, une fausse fenêtre)
+//   jeu       un jeu d'apprentissage (AccueilJeux.cs) : paires, trier, ordre, mot, chasse, ballons, puzzle, lettres
 //   quiz      une situation, deux ou trois réponses, toujours une explication
 //   windows   le geste pour de vrai : PC Facile se met de côté et un petit guide reste à l'écran
 // On peut s'arrêter quand on veut, passer une étape, revenir en arrière : rien n'est noté ni jugé.
@@ -26,6 +27,7 @@ namespace Dis21.PcFacile
         ModuleLecon lecon;
         int etapeVue, reponseChoisie = -1;
         bool etapeFaite, aideVue;
+        readonly System.Windows.Forms.Timer animation = new System.Windows.Forms.Timer();   // en marche seulement devant un jeu qui bouge
         Exercice exercice;
         TextBox champLecon;
         RectangleF cadreLecon;
@@ -37,6 +39,8 @@ namespace Dis21.PcFacile
         void PreparerLecons()
         {
             champLecon = NouveauChamp(false, 120);
+            animation.Interval = 40;
+            animation.Tick += delegate { TicJeu(); };
             champLecon.TextChanged += delegate { ExerciceEcrire e = exercice as ExerciceEcrire; if (e != null && page == Page.Lecon) { e.Lire(champLecon.Text); SuiteExercice(); } };
             champLecon.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; if (etapeFaite) EtapeSuivante(); } };
             // Rappelé par la barre des tâches plutôt que par le bouton Accueil : c'est un retour aussi.
@@ -50,7 +54,7 @@ namespace Dis21.PcFacile
             q.Titre = "Aller sur Windows ?";
             q.Texte = "Windows, c'est l'écran habituel de l'ordinateur, celui que montrent vos proches. PC Facile se met de côté sans se fermer.\n\nPour revenir ici, cliquez sur le bouton bleu Accueil, tout en haut de l'écran.";
             q.Ajouter("Aller sur Windows", "", "ecran", Allure.Plein, AllerSurWindows);
-            if (Lecons.Modules.Count > 0) q.Ajouter("M'entraîner d'abord", "", "livre", Allure.Contour, delegate { AllerA(Page.Apprendre); });
+            if (Lecons.Modules.Count > 0) q.Ajouter("M'entraîner d'abord", "", "livre", Allure.Contour, delegate { OuvrirTheme(""); });
             q.Ajouter("Rester ici", "", "maison", Allure.Contour, delegate { AllerA(Page.Accueil); });
             Demander(q);
         }
@@ -115,16 +119,76 @@ namespace Dis21.PcFacile
 
         // ------------------------------------------------------------ la liste des leçons
 
+        string themeVu = "";                   // le thème ouvert, vide sur la page des thèmes
+
+        void OuvrirTheme(string id) { themeVu = id; AllerA(Page.Apprendre); }
+
         void PageApprendre(Graphics g, int W, int H, float haut)
         {
+            if (Lecons.Modules.Count == 0) { TitrePage(g, "Apprendre", "", 56 * kb, haut + 24 * kb, W - 112 * kb); BoutonRetour(g, W, H); return; }
+            if (themeVu.Length == 0) PageThemes(g, W, H, haut); else PageTheme(g, W, H, haut);
+        }
+
+        // Les thèmes, avec ce qui est déjà fait dans chacun, et la leçon à reprendre.
+        void PageThemes(Graphics g, int W, int H, float haut)
+        {
+            float m = 56 * kb, y = haut + 24 * kb, bas = H - 158 * kb, e = 22 * kb;
+            int faites = Lecons.Modules.FindAll(delegate (ModuleLecon x) { return x.theme != "jeux" && Lecons.Finie(x); }).Count;
+            string mot = faites == 0 ? "Choisissez ce qui vous intéresse. Rien ne peut s'abîmer, et vous vous arrêtez quand vous voulez." : faites == 1 ? "Vous avez déjà fait une leçon. Choisissez ce qui vous intéresse." : "Vous avez déjà fait " + faites + " leçons. Choisissez ce qui vous intéresse.";
+            y = TitrePage(g, "Apprendre", mot, m, y, W - 2 * m) - 4 * kb;
+            const int colonnes = 4;
+            int n = Lecons.Themes.Length, lignes = (n + colonnes - 1) / colonnes;
+            float l = (W - 2 * m - (colonnes - 1) * e) / colonnes, h = (bas - y - (lignes - 1) * e) / lignes;
+            for (int i = 0; i < n; i++)
+            {
+                string[] t = Lecons.Themes[i];
+                List<ModuleLecon> siens = Lecons.DuTheme(t[0]);
+                int fait = siens.FindAll(Lecons.Finie).Count;
+                int ligne = i / colonnes, dansLigne = ligne == lignes - 1 ? n - ligne * colonnes : colonnes;
+                RectangleF r = new RectangleF(m + (colonnes - dansLigne) * (l + e) / 2 + (i % colonnes) * (l + e), y + ligne * (h + e), l, h);
+                bool actif = Active(zones.Count), jeu = t[0] == "jeux", tout = fait == siens.Count;
+                Carte(g, r, actif ? Marque.FondSurvol : Color.White, actif || jeu ? Marque.Bleu : Marque.GrisClair, (actif ? 4 : jeu ? 3 : 1.5f) * kb, 24 * kb);
+                Selection(g, r, zones.Count, 24 * kb);
+                float d = Math.Min(h * 0.33f, 110 * kb) / Math.Max(1, reglages.Facteur * reglages.Facteur * 0.9f), lt = r.Width - 36 * kb, xt = r.X + 18 * kb;
+                RectangleF rond = new RectangleF(r.X + (l - d) / 2, r.Y + h * 0.07f, d, d);
+                using (SolidBrush b = new SolidBrush(tout ? Marque.Vert : actif || jeu ? Marque.Marine : Marque.Bleu)) g.FillEllipse(b, rond);
+                Dessin.Icone(g, tout ? "coche" : t[3], RectangleF.Inflate(rond, -d * 0.25f, -d * 0.25f), Color.White);
+                string etat = jeu ? siens.Count + " jeux" : fait == 0 ? siens.Count + " leçons" : tout ? "Toutes faites, bravo" : fait + (fait > 1 ? " faites sur " : " faite sur ") + siens.Count;
+                Font ft = Ajuster(g, t[1], Marque.Titre(30 * kt, true), lt, true), fd = Ajuster(g, etat, Marque.Texte(20 * kt, true), lt, false);
+                float ht = ft.GetHeight(g), hd = fd.GetHeight(g), yt = rond.Bottom + 6 * kb, bt = r.Bottom - (fait > 0 && !jeu ? 20 : 8) * kb - hd;
+                Texte(g, t[1], ft, Marque.Marine, new RectangleF(xt, yt, lt, ht), StringAlignment.Center, StringAlignment.Near);
+                RectangleF rs = new RectangleF(xt, yt + ht, lt, Math.Max(10, bt - yt - ht));
+                TexteQuiTient(g, t[2], 22 * kt, rs.Size, false, Marque.Gris, rs, StringAlignment.Center, StringAlignment.Center);
+                Texte(g, etat, fd, tout ? Marque.Vert : Marque.Bleu, new RectangleF(xt, bt, lt, hd), StringAlignment.Center, StringAlignment.Near);
+                if (!jeu && fait > 0)
+                {
+                    RectangleF trait = new RectangleF(r.X + l * 0.16f, r.Bottom - 18 * kb, l * 0.68f, 8 * kb);
+                    Carte(g, trait, Marque.GrisClair, Color.White, 0, 4 * kb);
+                    Carte(g, new RectangleF(trait.X, trait.Y, Math.Max(trait.Height, trait.Width * fait / siens.Count), trait.Height), Marque.Vert, Color.White, 0, 4 * kb);
+                }
+                string id = t[0];
+                Ajouter(r, delegate { OuvrirTheme(id); });
+            }
+            ModuleLecon suite = Lecons.Conseillee;
+            float lb = (W - 2 * m - e) / 2, yb = H - 134 * kb, hb = 100 * kb;
+            if (suite == null) { BoutonRetour(g, W, H); return; }
+            int reprise = Lecons.Reprise(suite);
+            Bouton(g, new RectangleF(m, yb, lb, hb), (reprise > 0 ? "Reprendre : " : faites == 0 ? "Commencer par : " : "La suite : ") + suite.titre, reprise > 0 ? "Étape " + (reprise + 1) + " sur " + suite.etapes.Count : suite.minutes + " minutes", suite.icone, Allure.Plein, delegate { themeVu = suite.theme; OuvrirLecon(suite); });
+            BoutonRetour(g, new RectangleF(m + lb + e, yb, lb, hb));
+        }
+
+        void PageTheme(Graphics g, int W, int H, float haut)
+        {
             float m = 56 * kb, y = haut + 24 * kb, bas = H - 158 * kb;
-            y = TitrePage(g, "Apprendre", "De courtes leçons, à votre rythme. Rien ne peut s'abîmer, et vous vous arrêtez quand vous voulez.", m, y, W - 2 * m) - 8 * kb;
-            List<ModuleLecon> tous = Lecons.Modules;
-            if (tous.Count == 0) { BoutonRetour(g, W, H); return; }
-            const int colonnes = 3;
-            int lignes = (tous.Count + colonnes - 1) / colonnes;
-            float e = 18 * kb, l = (W - 2 * m - (colonnes - 1) * e) / colonnes, h = (bas - y - (lignes - 1) * e) / lignes;
-            ModuleLecon conseillee = tous.Find(delegate (ModuleLecon x) { return !Lecons.Finie(x); });
+            string[] theme = Array.Find(Lecons.Themes, delegate (string[] t) { return t[0] == themeVu; });
+            bool jeux = themeVu == "jeux";
+            y = TitrePage(g, theme[1], jeux ? "Pour s'exercer en s'amusant. Pas de chronomètre, pas de points perdus." : "De courtes leçons, à votre rythme. Rien ne peut s'abîmer, et vous vous arrêtez quand vous voulez.", m, y, W - 2 * m) - 8 * kb;
+            List<ModuleLecon> tous = Lecons.DuTheme(themeVu);
+            int colonnes = tous.Count <= 4 ? 2 : 3;
+            int lignes = Math.Max(1, (tous.Count + colonnes - 1) / colonnes);
+            float e = 18 * kb, l = (W - 2 * m - (colonnes - 1) * e) / colonnes, h = Math.Min((bas - y - (lignes - 1) * e) / lignes, 230 * kb);
+            y += (bas - y - lignes * h - (lignes - 1) * e) / 2;
+            ModuleLecon conseillee = jeux ? null : tous.Find(delegate (ModuleLecon x) { return !Lecons.Finie(x); });
             for (int i = 0; i < tous.Count; i++)
             {
                 ModuleLecon x = tous[i];
@@ -137,7 +201,7 @@ namespace Dis21.PcFacile
                 using (SolidBrush b = new SolidBrush(finie ? Marque.Vert : actif ? Marque.Marine : Marque.Bleu)) g.FillEllipse(b, rond);
                 Dessin.Icone(g, finie ? "coche" : x.icone, RectangleF.Inflate(rond, -d * 0.25f, -d * 0.25f), Color.White);
                 Font ft = Ajuster(g, x.titre, Marque.Titre(26 * kt, true), lt, true), fs = Marque.Texte(20 * kt, false), fd = Marque.Texte(19 * kt, true);
-                string etat = finie ? "Déjà faite, à refaire quand vous voulez" : Lecons.Reprise(x) > 0 ? "Commencée, étape " + (Lecons.Reprise(x) + 1) + " sur " + x.etapes.Count : suite ? "À faire maintenant, " + x.minutes + " minutes" : x.minutes + " minutes";
+                string etat = jeux && Lecons.Reprise(x) == 0 ? (finie ? "Déjà gagné, à rejouer quand vous voulez" : "À vous de jouer") : finie ? "Déjà faite, à refaire quand vous voulez" : Lecons.Reprise(x) > 0 ? (jeux ? "Commencé, partie " : "Commencée, étape ") + (Lecons.Reprise(x) + 1) + " sur " + x.etapes.Count : suite ? "À faire maintenant, " + x.minutes + " minutes" : x.minutes + " minutes";
                 fd = Ajuster(g, etat, fd, lt, false);
                 float ht = ft.GetHeight(g), hd = fd.GetHeight(g), place = h - ht - hd - 14 * kb;
                 fs = QuiTient(g, x.sousTitre, 20 * kt, new SizeF(lt, place), false);
@@ -148,7 +212,7 @@ namespace Dis21.PcFacile
                 Texte(g, etat, fd, finie ? Marque.Vert : suite ? Marque.Bleu : Marque.Gris, new RectangleF(xt, yt + ht + hs + 6 * kb, lt, hd), StringAlignment.Near, StringAlignment.Near);
                 Ajouter(r, delegate { OuvrirLecon(x); });
             }
-            BoutonRetour(g, W, H);
+            Bouton(g, PlaceRetour(W, H), "Revenir aux thèmes", "", "livre", Allure.Contour, delegate { OuvrirTheme(""); });
         }
 
         void OuvrirLecon(ModuleLecon m)
@@ -169,7 +233,7 @@ namespace Dis21.PcFacile
             reponseChoisie = -1;
             etapeFaite = Etape.type == "lire";
             aideVue = false;
-            exercice = Etape.type == "geste" ? Fabriquer(Etape) : null;
+            exercice = Etape.type == "geste" || Etape.type == "jeu" ? Fabriquer(Etape) : null;
             champLecon.Text = "";
             Lecons.Noter(lecon, n, false);
         }
@@ -181,9 +245,11 @@ namespace Dis21.PcFacile
             {
                 Lecons.Noter(lecon, 0, true);
                 string titre = lecon.titre;
+                bool jeu = lecon.theme == "jeux";
+                themeVu = lecon.theme;
                 lecon = null; exercice = null;
                 AllerA(Page.Apprendre);
-                Bulle("Leçon terminée : " + titre + ". Bravo !");
+                Bulle((jeu ? "Jeu terminé : " : "Leçon terminée : ") + titre + ". Bravo !");
                 return;
             }
             PoserEtape(etapeVue + 1);
@@ -193,7 +259,7 @@ namespace Dis21.PcFacile
         void SuiteExercice()
         {
             if (exercice != null && exercice.Fini) etapeFaite = true;
-            if (exercice != null && exercice.Rates >= 3) aideVue = true;
+            if (exercice != null && exercice.Rates >= 3 && !exercice.EnColonnes) aideVue = true;
             Invalidate();
         }
 
@@ -201,6 +267,7 @@ namespace Dis21.PcFacile
         {
             if (champLecon == null) return;
             champLecon.Visible = page == Page.Lecon && exercice is ExerciceEcrire;
+            animation.Enabled = page == Page.Lecon && exercice != null && exercice.Anime && !etapeFaite;
         }
 
         bool PlacerChampLecon()
@@ -214,8 +281,18 @@ namespace Dis21.PcFacile
         static Font QuiTient(Graphics g, string texte, float taille, SizeF cadre, bool gras)
         {
             Font f = Marque.Texte(taille, gras);
-            while (taille > 11 && g.MeasureString(Marque.Lier(g, texte, f, (int)cadre.Width), f, (int)cadre.Width).Height > cadre.Height) { taille *= 0.94f; f = Marque.Texte(taille, gras); }
+            float voulue = taille;
+            while (taille > 11 && (MotTropLarge(g, texte, f, cadre.Width) || g.MeasureString(Marque.Lier(g, texte, f, (int)cadre.Width), f, (int)cadre.Width).Height > cadre.Height)) { taille *= 0.94f; f = Marque.Texte(taille, gras); }
+            if (Programme.Fixe && taille < voulue * 0.7f) Programme.Reduits.Add((int)(100 * taille / voulue) + " % : " + texte);
             return f;
+        }
+
+        // Un mot plus large que son cadre serait coupé n'importe où (« Sauvega-rde » sur une carte étroite).
+        static bool MotTropLarge(Graphics g, string texte, Font f, float largeur)
+        {
+            foreach (string mot in (texte ?? "").Split(' ', '\n'))
+                if (mot.Length > 5 && g.MeasureString(mot, f).Width > largeur) return true;
+            return false;
         }
 
         static void TexteQuiTient(Graphics g, string texte, float taille, SizeF cadre, bool gras, Color couleur, RectangleF r, StringAlignment horizontal, StringAlignment vertical)
@@ -233,7 +310,7 @@ namespace Dis21.PcFacile
 
             // Où elle en est : le nom de la leçon et un trait par étape.
             Font fl = Marque.Texte(22 * kt, true);
-            string ou = lecon.titre + ", étape " + (etapeVue + 1) + " sur " + n;
+            string ou = lecon.titre + (lecon.titre.EndsWith("?") ? (lecon.theme == "jeux" ? " Partie " : " Étape ") : lecon.theme == "jeux" ? ", partie " : ", étape ") + (etapeVue + 1) + " sur " + n;
             float lo = g.MeasureString(ou, fl).Width + 20 * kb, hl = fl.GetHeight(g), lt = (W - 2 * m - lo) / n;
             Texte(g, ou, fl, Marque.Gris, new RectangleF(m, y, lo, hl), StringAlignment.Near, StringAlignment.Near);
             for (int i = 0; i < n; i++) Carte(g, new RectangleF(m + lo + i * lt + 3 * kb, y + hl / 2 - 5 * kb, lt - 6 * kb, 10 * kb), i < etapeVue ? Marque.Vert : i == etapeVue ? Marque.Bleu : Marque.GrisClair, Color.White, 0, 5 * kb);
@@ -243,7 +320,8 @@ namespace Dis21.PcFacile
             y += ft.GetHeight(g) + 14 * kb;
             RectangleF zone = new RectangleF(m, y, W - 2 * m, bas - y);
 
-            if (e.type == "geste" && exercice != null) EtapeGeste(g, e, zone, capture);
+            if (exercice != null && exercice.EnColonnes) EtapeJeu(g, e, zone, capture);
+            else if (e.type == "geste" && exercice != null) EtapeGeste(g, e, zone, capture);
             else if (e.type == "quiz") EtapeQuiz(g, e, zone);
             else
             {
@@ -265,9 +343,9 @@ namespace Dis21.PcFacile
 
             float yb = H - 122 * kb, hb = 92 * kb, lb = (W - 2 * m - 2 * ec) / 3;
             Bouton(g, new RectangleF(m, yb, lb, hb), "Arrêter pour l'instant", "Vous reprendrez ici", null, Allure.Discret, delegate { AllerA(Page.Apprendre); }, 26);
-            Bouton(g, new RectangleF(m + lb + ec, yb, lb, hb), "Étape d'avant", "", null, etapeVue > 0 ? Allure.Contour : Allure.Inactif, delegate { PoserEtape(etapeVue - 1); AllerA(Page.Lecon); }, 28);
+            Bouton(g, new RectangleF(m + lb + ec, yb, lb, hb), lecon.theme == "jeux" ? "Partie d'avant" : "Étape d'avant", "", null, etapeVue > 0 ? Allure.Contour : Allure.Inactif, delegate { PoserEtape(etapeVue - 1); AllerA(Page.Lecon); }, 28);
             bool derniere = etapeVue == n - 1;
-            Bouton(g, new RectangleF(m + 2 * (lb + ec), yb, lb, hb), !etapeFaite ? "Passer cette étape" : derniere ? "Terminer la leçon" : "Continuer", "", etapeFaite ? "coche" : null, etapeFaite ? Allure.Plein : Allure.Contour, EtapeSuivante, etapeFaite ? 32 : 26);
+            Bouton(g, new RectangleF(m + 2 * (lb + ec), yb, lb, hb), !etapeFaite ? (lecon.theme == "jeux" ? "Passer cette partie" : "Passer cette étape") : derniere ? (lecon.theme == "jeux" ? "Terminer le jeu" : "Terminer la leçon") : "Continuer", "", etapeFaite ? "coche" : null, etapeFaite ? Allure.Plein : Allure.Contour, EtapeSuivante, etapeFaite ? 32 : 26);
         }
 
         void EtapeGeste(Graphics g, EtapeLecon e, RectangleF z, bool capture)
@@ -336,6 +414,14 @@ namespace Dis21.PcFacile
                 case "molette": return new ExerciceMolette(this);
                 case "glisser": return new ExerciceGlisser(this);
                 case "ecrire": return new ExerciceEcrire(this, e.texteAttendu);
+                case "paires": return new JeuPaires(this, e);
+                case "trier": return new JeuTrier(this, e);
+                case "ordre": return new JeuOrdre(this, e);
+                case "mot": return new JeuMot(this, e);
+                case "chasse": return new JeuChasse(this, e);
+                case "ballons": return new JeuBallons(this, e);
+                case "puzzle": return new JeuPuzzle(this, e);
+                case "lettres": return new JeuLettres(this, e);
                 default: return new ExerciceFenetre(this, e.exercice, lecon.id == "arnaques");
             }
         }
@@ -348,7 +434,19 @@ namespace Dis21.PcFacile
             public bool Fini;
             public int Rates;               // après trois essais sans effet, l'aide s'affiche toute seule
             public string Mot = "";         // ce qui est dit sous l'exercice
+            public bool Attente;            // une manche est gagnée : le bouton « Suite » amène la suivante
+            public string Dernier = "";     // ce que la dernière bonne réponse a appris
             protected Exercice(FenetreAccueil a) { this.a = a; }
+            public RectangleF Zone { get { return cadre; } }
+            public virtual bool EnColonnes { get { return false; } }   // les jeux : consigne à gauche, jeu en grand à droite
+            public virtual bool Anime { get { return false; } }
+            public virtual bool AuClavier { get { return false; } }
+            public virtual string Question { get { return ""; } }
+            public virtual void Suivre() { }
+            public virtual void Avancer() { }
+            public virtual void Exemple() { }                          // une partie commencée, pour les captures
+            public virtual bool Taper(char c) { return false; }
+            public virtual bool Lacher() { return false; }             // la souris a été retirée en plein glisser
             protected float K { get { return a.kb; } }
             public abstract void Dessiner(Graphics g, RectangleF r, bool capture);
             public virtual bool Bouger(Point p) { return false; }
@@ -591,7 +689,7 @@ namespace Dis21.PcFacile
                 a.cadreLecon = new RectangleF(r.X + (r.Width - l) / 2, r.Bottom - hc - 26 * K, l, hc);
                 a.ChampDessine(g, a.cadreLecon, a.champLecon, capture, null, 40);
             }
-            static string Nu(string t)
+            public static string Nu(string t)
             {
                 StringBuilder s = new StringBuilder();
                 foreach (char c in t.Normalize(NormalizationForm.FormD)) if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) s.Append(c);
@@ -747,6 +845,13 @@ namespace Dis21.PcFacile
             Action<string, float, float, float, float, float, Color> T = delegate (string t, float taille, float x, float y, float l, float h, Color c)
             { Texte(g, t, Ajuster(g, t, Marque.Texte(taille * s, true), l * s, false), c, R(x, y, l, h), StringAlignment.Center, StringAlignment.Center); };
             if (nom.StartsWith("clavier-")) { Clavier(g, nom, r); return; }
+            if (nom.StartsWith("scene:"))
+            {
+                string[] n = nom.Split(':');
+                DessinerScene(g, n[1], r);
+                if (n.Length > 2) Entourer(g, n[1], n[2], r, Marque.Rouge);
+                return;
+            }
             switch (nom)
             {
                 case "souris-gauche": case "souris-droite": case "souris-molette": Souris(g, R(31, 2, 38, 58), nom.Substring(7)); T(nom == "souris-gauche" ? "Le bouton gauche" : nom == "souris-droite" ? "Le bouton droit" : "La molette", 5, 10, 61, 80, 9, Marque.Marine); break;
@@ -873,12 +978,6 @@ namespace Dis21.PcFacile
         // Un clavier français, avec les touches de la leçon mises en couleur et nommées en dessous.
         void Clavier(Graphics g, string nom, RectangleF r)
         {
-            string[][] rangs = {
-                new string[] { "²", "&", "é", "\"", "'", "(", "-", "è", "_", "ç", "à", ")", "=", "Retour:2" },
-                new string[] { "Tab:1.5", "A", "Z", "E", "R", "T", "Y", "U", "I", "O", "P", "^", "$", "Entrée:1.5" },
-                new string[] { "Verr Maj:1.8", "Q", "S", "D", "F", "G", "H", "J", "K", "L", "M", "ù", "*", "Entrée:1.2" },
-                new string[] { "Maj:1.3", "<", "W", "X", "C", "V", "B", "N", ",", ";", ":", "!", "Maj:2.7" },
-                new string[] { "Ctrl:1.4", "Win:1.2", "Alt:1.2", "Espace:6.6", "Alt Gr:1.6", "Ctrl:3" } };
             string[] fortes; string legende;
             switch (nom)
             {
@@ -888,6 +987,17 @@ namespace Dis21.PcFacile
                 case "clavier-effacer": fortes = new string[] { "Retour" }; legende = "Retour arrière, en haut à droite"; break;
                 default: fortes = new string[] { "Espace" }; legende = "La barre d'espace, tout en bas"; break;
             }
+            Clavier(g, fortes, legende, r);
+        }
+
+        void Clavier(Graphics g, string[] fortes, string legende, RectangleF r)
+        {
+            string[][] rangs = {
+                new string[] { "²", "&", "é", "\"", "'", "(", "-", "è", "_", "ç", "à", ")", "=", "Retour:2" },
+                new string[] { "Tab:1.5", "A", "Z", "E", "R", "T", "Y", "U", "I", "O", "P", "^", "$", "Entrée:1.5" },
+                new string[] { "Verr Maj:1.8", "Q", "S", "D", "F", "G", "H", "J", "K", "L", "M", "ù", "*", "Entrée:1.2" },
+                new string[] { "Maj:1.3", "<", "W", "X", "C", "V", "B", "N", ",", ";", ":", "!", "Maj:2.7" },
+                new string[] { "Ctrl:1.4", "Win:1.2", "Alt:1.2", "Espace:6.6", "Alt Gr:1.6", "Ctrl:3" } };
             float u = Math.Min(r.Width / 15.2f, r.Height / 6.6f), l = 15 * u, x0 = r.X + (r.Width - l) / 2, y = r.Y + (r.Height - 6.4f * u) / 2;
             Carte(g, new RectangleF(x0 - 0.2f * u, y - 0.2f * u, l + 0.4f * u, 5.4f * u), Marque.Fond, Marque.Marine, Math.Max(1.5f, 0.05f * u), 0.25f * u);
             for (int i = 0; i < rangs.Length; i++)
@@ -924,12 +1034,13 @@ namespace Dis21.PcFacile
         void PreparerEtatLecon(string etat)
         {
             if (etat == "windows") { ProposerWindows(); return; }
+            themeVu = etat.StartsWith("theme:") ? etat.Substring(6) : "";
             if (!etat.StartsWith("lecon:")) return;
             string[] m = etat.Split(':');
             lecon = Lecons.Modules.Find(delegate (ModuleLecon x) { return x.id == m[1]; });
             if (lecon == null) return;
             PoserEtape(Math.Min(lecon.etapes.Count, int.Parse(m[2])) - 1);
-            if (m.Length > 3) { reponseChoisie = Etape.choix.FindIndex(delegate (ReponseLecon c) { return c.juste; }); etapeFaite = true; if (exercice != null) exercice.Fini = true; }
+            if (m.Length > 3) { reponseChoisie = Etape.choix.FindIndex(delegate (ReponseLecon c) { return c.juste; }); etapeFaite = m[3] == "reussie"; if (exercice != null) { exercice.Fini = etapeFaite; if (!etapeFaite) exercice.Exemple(); } }
         }
 
         public Bitmap PhotographierGuide(string module, int etape)

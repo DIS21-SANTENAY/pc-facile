@@ -25,21 +25,53 @@ namespace Dis21.PcFacile
         public bool juste;
     }
 
+    // Une carte de jeu : ce qu'elle montre, ce qui va avec, et ce que l'on en apprend.
+    class CarteJeu
+    {
+        public string texte = "", reponse = "", icone = "", explication = "";
+    }
+
     class EtapeLecon
     {
         public string type = "lire", titre = "", texte = "", dessin = "", exercice = "", texteAttendu = "", bravo = "", aide = "", ouvrir = "", controle = "";
         public List<ReponseLecon> choix = new List<ReponseLecon>();
+        public string scene = "";                               // jeux : l'écran dessiné ou l'image du puzzle
+        public int niveau = 1;
+        public List<string> paniers = new List<string>();
+        public List<CarteJeu> cartes = new List<CarteJeu>();
     }
 
     class ModuleLecon
     {
-        public string id = "", titre = "", sousTitre = "", icone = "";
+        public string id = "", theme = "", titre = "", sousTitre = "", icone = "";
         public int minutes;
         public List<EtapeLecon> etapes = new List<EtapeLecon>();
     }
 
     static class Lecons
     {
+        // Les thèmes de la page Apprendre : identifiant, titre, ce qu'on y trouve, dessin.
+        public static readonly string[][] Themes = {
+            new string[] { "base", "Premiers pas", "La souris, le clavier, les fenêtres", "souris" },
+            new string[] { "papiers", "Papiers et photos", "Ranger, retrouver, imprimer", "documents" },
+            new string[] { "internet", "Internet", "Chercher, lire, télécharger", "internet" },
+            new string[] { "mails", "Les mails", "Lire, répondre, joindre une photo", "mail" },
+            new string[] { "securite", "En sécurité", "Reconnaître les pièges", "cle" },
+            new string[] { "quotidien", "Tous les jours", "Achats, démarches, visio", "maison" },
+            new string[] { "jeux", "Les jeux", "S'exercer en s'amusant", "jeux" } };
+
+        public static List<ModuleLecon> DuTheme(string theme) { return Modules.FindAll(delegate (ModuleLecon m) { return m.theme == theme; }); }
+
+        // Celle qu'elle avait commencée, sinon la première qu'elle n'a pas faite. Les jeux ne sont jamais « à faire ».
+        public static ModuleLecon Conseillee
+        {
+            get
+            {
+                return Modules.Find(delegate (ModuleLecon m) { return Reprise(m) > 0; })
+                    ?? Modules.Find(delegate (ModuleLecon m) { return m.theme != "jeux" && !Finie(m); });
+            }
+        }
+
         static List<ModuleLecon> modules;
         static readonly HashSet<string> finies = new HashSet<string>();
         static readonly Dictionary<string, int> commencees = new Dictionary<string, int>();
@@ -61,6 +93,7 @@ namespace Dis21.PcFacile
                         {
                             e.texte = Typographie(e.texte); e.bravo = Typographie(e.bravo); e.aide = Typographie(e.aide);
                             foreach (ReponseLecon c in e.choix) { c.texte = Typographie(c.texte); c.explication = Typographie(c.explication); }
+                            foreach (CarteJeu c in e.cartes) { c.explication = Typographie(c.explication); if (e.exercice != "lettres") c.texte = Typographie(c.texte); if (e.exercice == "paires") c.reponse = Typographie(c.reponse); }
                         }
                 }
                 catch (Exception ex) { Journal.Noter("leçons illisibles : " + ex.Message); modules = new List<ModuleLecon>(); }
@@ -83,7 +116,8 @@ namespace Dis21.PcFacile
 
 
         // Un guillemet ou un point d'interrogation ne se retrouve pas seul en bout ou en début de ligne.
-        static string Typographie(string t) { return System.Text.RegularExpressions.Regex.Replace((t ?? "").Replace("« ", "«\u00A0"), " (?=[»?!:;])", "\u00A0"); }
+        // Espaces insécables : la ponctuation double, les numéros (36 46), les heures (14 h 12) et les prix ne se coupent pas en fin de ligne.
+        public static string Typographie(string t) { return System.Text.RegularExpressions.Regex.Replace((t ?? "").Replace("« ", "«\u00A0"), @" (?=[»?!:;])|(?<=\d) (?=\d|h\b|euros?\b)|(?<=\d h) (?=\d)", "\u00A0"); }
 
         public static bool Finie(ModuleLecon m) { return finies.Contains(m.id); }
 

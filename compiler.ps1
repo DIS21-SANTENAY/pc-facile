@@ -36,8 +36,11 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zipMail = Join-Path ([IO.Path]::GetTempPath()) ('pcfacile-mail-' + [Guid]::NewGuid().ToString('N') + '.zip')
 [IO.Compression.ZipFile]::CreateFromDirectory($mail, $zipMail)
 
-$fichiers = 'Marque.cs', 'Dessin.cs', 'Reglages.cs', 'Actions.cs', 'Moteur.cs', 'MiseAJour.cs', 'Systeme.cs', 'Fichiers.cs', 'Pages.cs', 'Navigateur.cs', 'Question.cs', 'Accueil.cs', 'AccueilInternet.cs', 'AccueilFichiers.cs', 'Courrier.cs', 'AccueilCourrier.cs', 'Lecons.cs', 'AccueilLecons.cs', 'BoutonAccueil.cs', 'FenetreReglages.cs', 'FenetreCompte.cs', 'Programme.cs' |
+$fichiers = 'Marque.cs', 'Dessin.cs', 'Reglages.cs', 'Actions.cs', 'Moteur.cs', 'MiseAJour.cs', 'MiseAJourProgramme.cs', 'Systeme.cs', 'Fichiers.cs', 'Pages.cs', 'Navigateur.cs', 'Question.cs', 'Accueil.cs', 'AccueilInternet.cs', 'AccueilFichiers.cs', 'Courrier.cs', 'AccueilCourrier.cs', 'Lecons.cs', 'AccueilLecons.cs', 'AccueilJeux.cs', 'BoutonAccueil.cs', 'FenetreReglages.cs', 'FenetreCompte.cs', 'Programme.cs' |
     ForEach-Object { Join-Path $source $_ }
+
+# La signature d'avant ne vaut plus rien pour le programme qui va être compilé : resigner avec signer.ps1 avant de publier.
+if (Test-Path "$sortie.sig") { Remove-Item "$sortie.sig" -Force }
 
 & $csc '/nologo' '/target:winexe' '/platform:anycpu' '/optimize+' '/codepage:65001' '/warn:3' `
     "/out:$sortie" `
@@ -56,6 +59,8 @@ $fichiers = 'Marque.cs', 'Dessin.cs', 'Reglages.cs', 'Actions.cs', 'Moteur.cs', 
     "/resource:$(Join-Path $wv 'LICENSE.txt'),webview2-LICENSE.txt" `
     "/resource:$zipMail,mail.zip" `
     "/resource:$(Join-Path $source 'lecons.json'),lecons.json" `
+    "/resource:$(Join-Path $source 'scenes.txt'),scenes.txt" `
+    "/resource:$(Join-Path $source 'cle-maj.xml'),cle-maj.xml" `
     "/reference:$(Join-Path $mail 'MailKit.dll')" "/reference:$(Join-Path $mail 'MimeKit.dll')" '/reference:System.Security.dll' `
     "/reference:$(Join-Path $wv 'Microsoft.Web.WebView2.Core.dll')" `
     "/reference:$(Join-Path $wv 'Microsoft.Web.WebView2.WinForms.dll')" `

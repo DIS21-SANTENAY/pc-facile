@@ -665,7 +665,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         {
             texte = (texte ?? "").Trim();
             if (PagesGardees.EstAdresse(texte)) return texte;
-            if (Regex.IsMatch(texte, @"^[^\s@/]+\.(fr|com|org|net|eu|info|be|ch|lu|ca|uk|de|es|it|tv|io|app|shop|re|nc|gp|mq|gf|pf|bzh|paris|alsace|corsica|bio|pro|gouv\.fr)(/\S*)?$", RegexOptions.IgnoreCase))
+            if (Regex.IsMatch(texte, @"^[^\s@/]+\.(fr|com|org|net|eu|info|be|ch|lu|ca|uk|de|es|it|tv|io|app|shop|re|nc|gp|mq|gf|pf|bzh|paris|alsace|corsica|bio|pro|bnpparibas|coop|gouv\.fr)(/\S*)?$", RegexOptions.IgnoreCase))
                 return "https://" + texte;
             return "https://www.google.fr/search?q=" + Uri.EscapeDataString(texte);
         }
