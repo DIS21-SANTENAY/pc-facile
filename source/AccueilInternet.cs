@@ -458,7 +458,7 @@ namespace Dis21.PcFacile
 
             if (page == Page.Internet && LitUnPapier)
             {
-                Bouton(g, new RectangleF(x, y, 350 * kb, hb), espaceAvantPapier != null ? "Revenir à ma page" : "Revenir à mes papiers", "", null, Allure.Contour, FermerPapier, 28);
+                Bouton(g, new RectangleF(x, y, 350 * kb, hb), papierLu.Cours ? "Revenir aux leçons" : espaceAvantPapier != null ? "Revenir à ma page" : "Revenir à mes papiers", "", null, Allure.Contour, FermerPapier, 28);
                 x += 350 * kb + 2 * e;
                 float xb = W - m;
                 xb -= 200 * kb;
@@ -544,7 +544,7 @@ namespace Dis21.PcFacile
         {
             g.FillRectangle(Brushes.White, 0, haut, W, H - haut);
             if (!capture && navigateur != null && navigateur.Active != null && navigateur.Active.Contenu) return;
-            string texte = capture ? "La page du site s'affiche ici, en grand, sans publicités." : (LitUnPapier ? "Votre papier s'ouvre, patientez un instant." : "Internet s'ouvre, patientez un instant.");
+            string texte = capture ? "La page du site s'affiche ici, en grand, sans publicités." : (LitUnPapier ? (papierLu.Cours ? "Le cours s'ouvre, patientez un instant." : "Votre papier s'ouvre, patientez un instant.") : "Internet s'ouvre, patientez un instant.");
             Texte(g, texte, Marque.Titre(34 * kt, true), capture ? Marque.GrisClair : Marque.Marine, new RectangleF(0, haut, W, (H - haut) * 0.8f), StringAlignment.Center, StringAlignment.Center);
         }
     }

@@ -159,7 +159,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         readonly Reglages reglages;
         readonly HashSet<string> pubs;
         readonly Dictionary<string, List<Vue>> espaces = new Dictionary<string, List<Vue>>();
-        readonly List<Vue> aLiberer = new List<Vue>();                       // vues retirées dont un téléchargement dure encore
+        readonly List<Vue> aLiberer = new List<Vue>();                       // vues retirées dont un téléchargement ou une impression dure encore
         readonly Dictionary<CoreWebView2DownloadOperation, Vue> telechargements = new Dictionary<CoreWebView2DownloadOperation, Vue>();
         Task<CoreWebView2Environment> environnement;
         Task ublock;
@@ -301,6 +301,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         // Arrête ce que cette page télécharge, sans rien annoncer.
         void Oublier(Vue v)
         {
+            v.Imprime = false;   // une page douteuse se ferme tout de suite, même si elle s'imprimait
             foreach (CoreWebView2DownloadOperation o in new List<CoreWebView2DownloadOperation>(telechargements.Keys))
                 if (telechargements[o] == v) { telechargements.Remove(o); try { o.Cancel(); } catch { } }
         }
@@ -353,8 +354,16 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         {
             if (v.Reponse != null) v.Reponse(false);   // ne jamais laisser une page attendre
             v.Controle.Visible = false;
-            if (telechargements.ContainsValue(v)) { Taire(v, true); aLiberer.Add(v); return; }   // le papier arrive par cette vue
+            if (Occupee(v)) { Taire(v, true); aLiberer.Add(v); return; }   // le papier arrive, ou part à l'imprimante, par cette vue
             Detruire(v);
+        }
+
+        bool Occupee(Vue v) { return v.Imprime || telechargements.ContainsValue(v); }
+
+        // Une vue retirée pendant qu'elle travaillait : son travail fini, elle s'en va.
+        void LibererSiFini(Vue v)
+        {
+            if (aLiberer.Contains(v) && !Occupee(v)) { aLiberer.Remove(v); Detruire(v); }
         }
 
         void Detruire(Vue v)
@@ -721,7 +730,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         }
 
         // Imprime la page affichée, sans le panneau de réglages d'Edge. « fini » reçoit vrai si c'est parti.
-        public async void Imprimer(string imprimante, bool premiereFeuille, Action<bool> fini)
+        // « pages » : vide pour toutes, sinon « 1 » ou « 1-3 ». Sur un PDF, une plage qui ne commence pas à la page 1
+        // laisse Edge suspendu pour toujours, sans erreur : en faire un fichier à part.
+        public async void Imprimer(string imprimante, string pages, Action<bool> fini)
         {
             Vue v = Active;
             bool parti = false, panneau = false;
@@ -735,8 +746,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
                 for (int i = 0; i < 150 && !v.Liberee && (!v.Prete || v.EnChargement); i++) await Task.Delay(200);
                 await Task.Delay(500);
             }
-            if (v.Liberee) return;   // le papier a été refermé entre-temps
-            if (!v.Prete) { v.Imprime = false; fini(false); return; }
+            if (v.Liberee) return;   // tout a été fermé entre-temps
+            if (!v.Prete) { v.Imprime = false; PlusTard(delegate { LibererSiFini(v); }); fini(false); return; }
             try
             {
                 CoreWebView2 c = v.Controle.CoreWebView2;
@@ -744,7 +755,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
                 p.PrinterName = imprimante;
                 p.ShouldPrintBackgrounds = false;
                 p.ShouldPrintHeaderAndFooter = false;
-                if (premiereFeuille) p.PageRanges = "1";
+                if (pages.Length > 0) p.PageRanges = pages;
                 CoreWebView2PrintStatus etat = await c.PrintAsync(p);
                 parti = etat == CoreWebView2PrintStatus.Succeeded;
                 if (etat == CoreWebView2PrintStatus.OtherError) panneau = true;
@@ -752,8 +763,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
             catch (Exception ex) { panneau = true; Journal.Noter("impression : " + ex.Message); }
             finally { v.Imprime = false; }
             // Certains documents refusent l'impression directe : on passe alors par le panneau d'Edge.
-            if (panneau && v != null && !v.Liberee)
+            if (v.Liberee) return;
+            if (panneau && !aLiberer.Contains(v))
                 try { v.Controle.CoreWebView2.ShowPrintUI(CoreWebView2PrintDialogKind.Browser); return; } catch { }
+            PlusTard(delegate { LibererSiFini(v); });
             fini(parti);
         }
 
@@ -1002,7 +1015,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
                 PlusTard(delegate
                 {
                     if (!telechargements.Remove(operation)) return;
-                    if (aLiberer.Contains(v) && !telechargements.ContainsValue(v)) { aLiberer.Remove(v); Detruire(v); }
+                    LibererSiFini(v);
                     if (etat == CoreWebView2DownloadState.Completed) { if (PapierArrive != null) PapierArrive(chemin, site, visible && EspaceActif == espace); }
                     else if (PapierPerdu != null) PapierPerdu();
                 });

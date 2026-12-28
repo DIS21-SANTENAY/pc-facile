@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
     Compile PcFacile.exe avec le compilateur C# fourni par Windows (aucun outil à installer).
-    Le logo, l'icône, la police Montserrat, la liste des publicités, les leçons et les bibliothèques
+    Le logo, l'icône, la police Montserrat, la liste des publicités, les leçons, le cours et les bibliothèques
     WebView2 et MailKit sont intégrés au programme : un seul fichier à copier.
 
     Usage : clic droit, « Exécuter avec PowerShell », ou
@@ -60,6 +60,8 @@ if (Test-Path "$sortie.sig") { Remove-Item "$sortie.sig" -Force }
     "/resource:$zipMail,mail.zip" `
     "/resource:$(Join-Path $source 'lecons.json'),lecons.json" `
     "/resource:$(Join-Path $source 'scenes.txt'),scenes.txt" `
+    "/resource:$(Join-Path $source 'cours\cours-clavier.pdf'),cours-clavier.pdf" `
+    "/resource:$(Join-Path $source 'cours\aide-memoire-clavier.pdf'),aide-memoire-clavier.pdf" `
     "/resource:$(Join-Path $source 'cle-maj.xml'),cle-maj.xml" `
     "/reference:$(Join-Path $mail 'MailKit.dll')" "/reference:$(Join-Path $mail 'MimeKit.dll')" '/reference:System.Security.dll' `
     "/reference:$(Join-Path $wv 'Microsoft.Web.WebView2.Core.dll')" `

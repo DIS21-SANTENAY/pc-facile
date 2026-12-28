@@ -79,6 +79,12 @@ namespace Dis21.PcFacile
         static extern uint SetErrorMode(uint mode);
         [DllImport("user32.dll")]
         static extern int GetSystemMetrics(int indice);   // 0x2000 : la session de Windows se ferme
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr FindWindowEx(IntPtr parente, IntPtr apres, string classe, string titre);
+        [DllImport("user32.dll")]
+        static extern int GetWindowThreadProcessId(IntPtr fenetre, out int processus);
+        [DllImport("user32.dll")]
+        static extern IntPtr SendMessageTimeout(IntPtr fenetre, int message, IntPtr w, IntPtr l, int options, int delai, out IntPtr resultat);
 
         // Vrai si une version plus récente a pris la main (ou est en train de la prendre) : ce programme-ci n'a plus qu'à s'arrêter.
         public static bool Relayer(string nom, string[] args)
@@ -151,13 +157,26 @@ namespace Dis21.PcFacile
                 {
                     p.Refresh();
                     if (p.HasExited) break;
-                    if (p.Responding) return true;
+                    if (Repond(p)) return true;
                     Thread.Sleep(1000);
                 }
                 Fermer(p);
             }
             Journal.Noter("mise à jour : la version " + version + (finie ? " s'est arrêtée juste après l'accueil" : " s'est figée juste après l'accueil") + ", retour à la précédente");
             return false;
+        }
+
+        // L'accueil lui-même, pas p.Responding : Windows glisse parfois dans le programme une petite fenêtre à lui, qui répond toujours.
+        static bool Repond(Process p)
+        {
+            IntPtr f = IntPtr.Zero, r;
+            int processus;
+            while ((f = FindWindowEx(IntPtr.Zero, f, null, "PC Facile")) != IntPtr.Zero)
+            {
+                GetWindowThreadProcessId(f, out processus);
+                if (processus == p.Id) return SendMessageTimeout(f, 0, IntPtr.Zero, IntPtr.Zero, 2, 5000, out r) != IntPtr.Zero;   // 2 : ne pas attendre une fenêtre figée
+            }
+            return p.Responding;
         }
 
         static void Fermer(Process p)

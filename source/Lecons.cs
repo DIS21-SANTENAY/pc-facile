@@ -48,6 +48,41 @@ namespace Dis21.PcFacile
         public List<EtapeLecon> etapes = new List<EtapeLecon>();
     }
 
+    // Le cours sur le clavier : un livret PDF de DIS21, rangé dans le programme, à lire à l'écran ou à imprimer.
+    static class CoursClavier
+    {
+        public const string Titre = "Le clavier, pas à pas", AideMemoire = "L'aide-mémoire du clavier";
+        public const int Pages = 32;   // à revoir si le PDF change
+
+        // Pose le PDF (le livret, ou sa page d'aide-mémoire seule) sur le poste, et le remplace quand une nouvelle version du programme en apporte un autre.
+        public static Papier Preparer(bool aideMemoire)
+        {
+            string titre = aideMemoire ? AideMemoire : Titre;
+            string dossier = Programme.Demo ? Journal.DossierDemo : Reglages.DossierEssai ?? Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DIS21"), "PC Facile");
+            string chemin = Path.Combine(Path.Combine(dossier, "cours"), titre + ".pdf");
+            byte[] octets = Marque.Ressource(aideMemoire ? "aide-memoire-clavier.pdf" : "cours-clavier.pdf");
+            if (!Pareil(chemin, octets))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(chemin));
+                File.WriteAllBytes(chemin, octets);
+            }
+            Papier p = new Papier();
+            p.Chemin = chemin;
+            p.Nom = titre;
+            p.Date = DateTime.Now;
+            p.Cours = true;
+            return p;
+        }
+
+        static bool Pareil(string chemin, byte[] octets)
+        {
+            if (!File.Exists(chemin) || new FileInfo(chemin).Length != octets.Length) return false;
+            byte[] la = File.ReadAllBytes(chemin);
+            for (int i = 0; i < la.Length; i++) if (la[i] != octets[i]) return false;
+            return true;
+        }
+    }
+
     static class Lecons
     {
         // Les thèmes de la page Apprendre : identifiant, titre, ce qu'on y trouve, dessin.

@@ -25,6 +25,7 @@ namespace Dis21.PcFacile
         public string Nom;       // sans l'extension
         public DateTime Date;
         public bool EnLigne;     // fichier OneDrive pas encore présent sur l'ordinateur
+        public bool Cours;       // le cours de DIS21, ouvert depuis Apprendre
         public string Extension { get { return Path.GetExtension(Chemin).ToLowerInvariant(); } }
         public bool EstImage { get { return Array.IndexOf(Fichiers.TypesPhotos, Extension) >= 0; } }
         public bool SeLitIci { get { return Extension == ".pdf" || Extension == ".txt" || EstImage; } }

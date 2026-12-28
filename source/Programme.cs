@@ -37,7 +37,7 @@ namespace Dis21.PcFacile
 {
     static class Programme
     {
-        public const string Version = "3.2.0";   // trois nombres, comme la Release (v3.2.0) : la mise à jour automatique les compare
+        public const string Version = "3.3.0";   // trois nombres, comme la Release (v3.2.0) : la mise à jour automatique les compare
         public static bool Demo;
         public static bool AuDemarrage;          // lancé par Windows à l'ouverture de session, pas par un clic
         public static bool Fixe;                 // captures : les jeux gardent toujours le même ordre
@@ -246,6 +246,8 @@ namespace Dis21.PcFacile
                 new object[] { "apprendre", "", Page.Apprendre },
                 new object[] { "apprendre-un-theme", "theme:base", Page.Apprendre },
                 new object[] { "apprendre-les-jeux", "theme:jeux", Page.Apprendre },
+                new object[] { "cours-clavier", "cours", Page.Question },
+                new object[] { "cours-imprimer", "cours-imprimer", Page.Question },
                 new object[] { "lecon-lire", "lecon:clavier:9", Page.Lecon },
                 new object[] { "lecon-geste", "lecon:souris:10", Page.Lecon },
                 new object[] { "lecon-ecrire", "lecon:clavier:10", Page.Lecon },

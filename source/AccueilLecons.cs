@@ -137,29 +137,30 @@ namespace Dis21.PcFacile
             string mot = faites == 0 ? "Choisissez ce qui vous intéresse. Rien ne peut s'abîmer, et vous vous arrêtez quand vous voulez." : faites == 1 ? "Vous avez déjà fait une leçon. Choisissez ce qui vous intéresse." : "Vous avez déjà fait " + faites + " leçons. Choisissez ce qui vous intéresse.";
             y = TitrePage(g, "Apprendre", mot, m, y, W - 2 * m) - 4 * kb;
             const int colonnes = 4;
-            int n = Lecons.Themes.Length, lignes = (n + colonnes - 1) / colonnes;
+            int n = Lecons.Themes.Length + 1, lignes = (n + colonnes - 1) / colonnes;
             float l = (W - 2 * m - (colonnes - 1) * e) / colonnes, h = (bas - y - (lignes - 1) * e) / lignes;
             for (int i = 0; i < n; i++)
             {
-                string[] t = Lecons.Themes[i];
+                bool cours = i == Lecons.Themes.Length;   // la dernière carte : le livret, à lire ou à imprimer
+                string[] t = cours ? new string[] { "", "Le cours à lire", CoursClavier.Titre, "clavier" } : Lecons.Themes[i];
                 List<ModuleLecon> siens = Lecons.DuTheme(t[0]);
                 int fait = siens.FindAll(Lecons.Finie).Count;
                 int ligne = i / colonnes, dansLigne = ligne == lignes - 1 ? n - ligne * colonnes : colonnes;
                 RectangleF r = new RectangleF(m + (colonnes - dansLigne) * (l + e) / 2 + (i % colonnes) * (l + e), y + ligne * (h + e), l, h);
-                bool actif = Active(zones.Count), jeu = t[0] == "jeux", tout = fait == siens.Count;
+                bool actif = Active(zones.Count), jeu = t[0] == "jeux", tout = !cours && fait == siens.Count;
                 Carte(g, r, actif ? Marque.FondSurvol : Color.White, actif || jeu ? Marque.Bleu : Marque.GrisClair, (actif ? 4 : jeu ? 3 : 1.5f) * kb, 24 * kb);
                 Selection(g, r, zones.Count, 24 * kb);
                 float d = Math.Min(h * 0.33f, 110 * kb) / Math.Max(1, reglages.Facteur * reglages.Facteur * 0.9f), lt = r.Width - 36 * kb, xt = r.X + 18 * kb;
                 RectangleF rond = new RectangleF(r.X + (l - d) / 2, r.Y + h * 0.07f, d, d);
                 using (SolidBrush b = new SolidBrush(tout ? Marque.Vert : actif || jeu ? Marque.Marine : Marque.Bleu)) g.FillEllipse(b, rond);
                 Dessin.Icone(g, tout ? "coche" : t[3], RectangleF.Inflate(rond, -d * 0.25f, -d * 0.25f), Color.White);
-                string etat = jeu ? siens.Count + " jeux" : fait == 0 ? siens.Count + " leçons" : tout ? "Toutes faites, bravo" : fait + (fait > 1 ? " faites sur " : " faite sur ") + siens.Count;
+                string etat = cours ? CoursClavier.Pages + " pages, s'imprime aussi" : jeu ? siens.Count + " jeux" : fait == 0 ? siens.Count + " leçons" : tout ? "Toutes faites, bravo" : fait + (fait > 1 ? " faites sur " : " faite sur ") + siens.Count;
                 Font ft = Ajuster(g, t[1], Marque.Titre(30 * kt, true), lt, true), fd = Ajuster(g, etat, Marque.Texte(20 * kt, true), lt, false);
                 float ht = ft.GetHeight(g), hd = fd.GetHeight(g), yt = rond.Bottom + 6 * kb, bt = r.Bottom - (fait > 0 && !jeu ? 20 : 8) * kb - hd;
                 Texte(g, t[1], ft, Marque.Marine, new RectangleF(xt, yt, lt, ht), StringAlignment.Center, StringAlignment.Near);
                 RectangleF rs = new RectangleF(xt, yt + ht, lt, Math.Max(10, bt - yt - ht));
                 TexteQuiTient(g, t[2], 22 * kt, rs.Size, false, Marque.Gris, rs, StringAlignment.Center, StringAlignment.Center);
-                Texte(g, etat, fd, tout ? Marque.Vert : Marque.Bleu, new RectangleF(xt, bt, lt, hd), StringAlignment.Center, StringAlignment.Near);
+                Texte(g, etat, fd, tout ? Marque.Vert : Marque.Bleu, new RectangleF(xt, bt, lt, hd + 6 * kb), StringAlignment.Center, StringAlignment.Near);
                 if (!jeu && fait > 0)
                 {
                     RectangleF trait = new RectangleF(r.X + l * 0.16f, r.Bottom - 18 * kb, l * 0.68f, 8 * kb);
@@ -167,7 +168,7 @@ namespace Dis21.PcFacile
                     Carte(g, new RectangleF(trait.X, trait.Y, Math.Max(trait.Height, trait.Width * fait / siens.Count), trait.Height), Marque.Vert, Color.White, 0, 4 * kb);
                 }
                 string id = t[0];
-                Ajouter(r, delegate { OuvrirTheme(id); });
+                if (cours) Ajouter(r, ProposerCours); else Ajouter(r, delegate { OuvrirTheme(id); });
             }
             ModuleLecon suite = Lecons.Conseillee;
             float lb = (W - 2 * m - e) / 2, yb = H - 134 * kb, hb = 100 * kb;
@@ -175,6 +176,37 @@ namespace Dis21.PcFacile
             int reprise = Lecons.Reprise(suite);
             Bouton(g, new RectangleF(m, yb, lb, hb), (reprise > 0 ? "Reprendre : " : faites == 0 ? "Commencer par : " : "La suite : ") + suite.titre, reprise > 0 ? "Étape " + (reprise + 1) + " sur " + suite.etapes.Count : suite.minutes + " minutes", suite.icone, Allure.Plein, delegate { themeVu = suite.theme; OuvrirLecon(suite); });
             BoutonRetour(g, new RectangleF(m + lb + e, yb, lb, hb));
+        }
+
+        // ------------------------------------------------------------ le cours sur le clavier, en PDF
+
+        void ProposerCours()
+        {
+            Question q = new Question();
+            q.Icone = "clavier";
+            q.Titre = "Le cours sur le clavier";
+            q.Texte = "« " + CoursClavier.Titre + " » est un livret de DIS21 : " + CoursClavier.Pages + " pages faciles à lire, avec des exercices et leurs réponses." + (internetIntegre ? "\n\nLisez-le ici, à l'écran, ou imprimez-le pour le garder à côté de l'ordinateur." : "");
+            q.Ajouter(internetIntegre ? "Le lire ici" : "Le lire", "", "livre", Allure.Plein, delegate { LireCours(false); });
+            if (internetIntegre) q.Ajouter("L'imprimer", "", "imprimante", Allure.Contour, delegate { if (LireCours(false)) ImprimerPage(); });
+            q.Ajouter("Revenir aux leçons", "", null, Allure.Contour, delegate { OuvrirTheme(""); });
+            Demander(q);
+        }
+
+        // Vrai s'il est ouvert ici, dans PC Facile.
+        bool LireCours(bool aideMemoire)
+        {
+            Papier p;
+            try { p = CoursClavier.Preparer(aideMemoire); }
+            catch (Exception ex)
+            {
+                Journal.Noter("cours non ouvert : " + ex.Message);
+                OuvrirTheme("");
+                Bulle("Le cours ne s'ouvre pas. Appelez DIS21 au " + Marque.Telephone + ".", true);
+                return false;
+            }
+            OuvrirTheme("");   // s'il s'ouvre dans un autre logiciel, c'est ici qu'elle reviendra
+            LirePapier(p);
+            return LitUnPapier && page == Page.Internet;
         }
 
         void PageTheme(Graphics g, int W, int H, float haut)
@@ -1034,6 +1066,8 @@ namespace Dis21.PcFacile
         void PreparerEtatLecon(string etat)
         {
             if (etat == "windows") { ProposerWindows(); return; }
+            if (etat == "cours") { ProposerCours(); return; }
+            if (etat == "cours-imprimer") { PoserImpression("Imprimante d'exemple", "Imprimer le cours ?", FeuillesCours, delegate { }, delegate { }); return; }
             themeVu = etat.StartsWith("theme:") ? etat.Substring(6) : "";
             if (!etat.StartsWith("lecon:")) return;
             string[] m = etat.Split(':');

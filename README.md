@@ -87,7 +87,11 @@ l'ordre, deviner un mot. **Les jeux** reprennent tout cela pour le plaisir, avec
 puzzles et la chasse aux lettres du clavier. On s'arrête et on reprend quand on veut : ni chronomètre, ni
 note, ni point perdu.
 
+**Le cours à lire** : « Le clavier, pas à pas », un livret PDF de 32 pages avec des exercices et leurs réponses. Il se
+lit dans PC Facile et s'imprime en entier, ou seulement son aide-mémoire d'une page à garder près de l'ordinateur.
+
 ![Apprendre](captures/apprendre.png)
+![Le cours à lire](captures/cours-clavier.png)
 ![Les jeux](captures/apprendre-les-jeux.png)
 ![Où est-ce ?](captures/jeu-ou-est-ce.png)
 ![Trier les messages](captures/jeu-trier.png)
@@ -312,7 +316,7 @@ dans `%TEMP%\PcFacile-demo` et aucun fichier n'est téléchargé.
 
 Le script utilise le compilateur C# fourni par Windows (`csc.exe` du .NET Framework 4) : aucun outil à
 installer. Le code est en C# 5 (pas de `$""`, `?.`, `nameof`). Le logo, l'icône, la police Montserrat,
-la liste des publicités, les leçons, les bibliothèques WebView2 et MailKit et uBlock Origin Lite sont
+la liste des publicités, les leçons, le cours, les bibliothèques WebView2 et MailKit et uBlock Origin Lite sont
 intégrés au programme ; au premier lancement, PcFacile.exe dépose les bibliothèques dans
 `%LOCALAPPDATA%\DIS21\PC Facile\webview2\<version>` et uBlock dans `...\ublock\<version>`.
 
@@ -323,12 +327,12 @@ KLARIO et le relais de dis21.fr n'en connaissent que l'empreinte SHA-256.
 
 ## Publier une version
 
-1. Changer `Version` dans `source/Programme.cs`, trois nombres, par exemple `3.3.0`.
+1. Changer `Version` dans `source/Programme.cs`, trois nombres, par exemple `3.4.0`.
 2. Compiler avec `compiler.ps1`, essayer, puis signer (à refaire après chaque compilation) :
 
        powershell -ExecutionPolicy Bypass -File signer.ps1
 
-3. Créer la Release `v3.3.0` avec **les deux fichiers**, `PcFacile.exe` et `PcFacile.exe.sig`. Sans le second,
+3. Créer la Release `v3.4.0` avec **les deux fichiers**, `PcFacile.exe` et `PcFacile.exe.sig`. Sans le second,
    aucun poste ne se met à jour.
 
 Les postes attendent trois jours avant de la prendre. Un défaut découvert entre-temps : supprimer la Release, ou la
@@ -347,6 +351,7 @@ refusée par tous les postes. Perdue, il faudrait repasser sur chacun avec une n
 | `source/AccueilInternet.cs`, `AccueilFichiers.cs`, `Question.cs`, `Pages.cs`, `Fichiers.cs` | Internet, Mes photos, Mes papiers, les questions, Mes pages |
 | `source/AccueilCourrier.cs`, `Courrier.cs` | les écrans de mail et du carnet ; IMAP, SMTP, compte, carnet, préparation des envois |
 | `source/AccueilLecons.cs`, `Lecons.cs`, `lecons.json` | les écrans et exercices des leçons ; le panneau dans Windows et ses contrôles ; le contenu |
+| `source/cours/` | le cours sur le clavier et son aide-mémoire, en PDF sans signets ; un fichier par impression possible, car Edge ne sait pas imprimer une page prise au milieu d'un PDF |
 | `source/AccueilJeux.cs`, `scenes.txt` | les huit sortes de jeux ; les écrans dessinés, décrits en texte |
 | `source/FenetreCompte.cs` | le réglage de la messagerie par le technicien |
 | `source/Systeme.cs` | fenêtres ouvertes, connexion, journal |

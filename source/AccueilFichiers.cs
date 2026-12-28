@@ -61,7 +61,7 @@ namespace Dis21.PcFacile
             if (p.EstImage) { origineImage = page; tourPhotos++; photos = new List<Papier>(new Papier[] { p }); MontrerPhoto(0); return; }
             if (p.SeLitIci && internetIntegre)
             {
-                espaceAvantPapier = page == Page.Papiers || navigateur == null ? null : navigateur.EspaceActif;
+                espaceAvantPapier = page == Page.Papiers || p.Cours || navigateur == null ? null : navigateur.EspaceActif;
                 Internet().LirePapier(p.Chemin);
                 if (navigateur == null) return;
                 papierLu = p;
@@ -77,13 +77,14 @@ namespace Dis21.PcFacile
         void FermerPapier()
         {
             navigateur.Fermer("papiers");
+            bool cours = papierLu.Cours;
             papierLu = null;
             if (espaceAvantPapier != null && navigateur.AUnePage(espaceAvantPapier))
             {
                 navigateur.EspaceActif = espaceAvantPapier;
                 AllerA(espaceAvantPapier == "courrier" ? Page.Mail : Page.Internet);
             }
-            else { navigateur.EspaceActif = EspaceInternet; OuvrirPapiers(); }
+            else { navigateur.EspaceActif = EspaceInternet; if (cours) OuvrirTheme(""); else OuvrirPapiers(); }
         }
 
         // Un téléchargement vient de finir : on le dit en grand, avec les gestes utiles.
@@ -329,23 +330,28 @@ namespace Dis21.PcFacile
 
         // ------------------------------------------------------------ imprimer
 
-        // Pose la question, vérifie qu'il y a une vraie imprimante. « imprimer » reçoit vrai pour la première feuille seulement.
-        void DemanderImpression(string titre, bool plusieursFeuilles, MethodInvoker retour, Action<string, bool> imprimer)
+        // Ce qu'on propose d'imprimer : le bouton, sa précision, les pages (vide : toutes ; sinon à partir de la première, voir Navigateur.Imprimer).
+        static readonly string[][] UneFeuille = { new string[] { "Oui, imprimer", "", "" } };
+        static readonly string[][] Feuilles = { new string[] { "Tout imprimer", "", "" }, new string[] { "Une seule feuille", "La première", "1" } };
+        static readonly string[][] FeuillesCours = { new string[] { "Tout le cours", CoursClavier.Pages + " pages", "" }, new string[] { "L'aide-mémoire", "Une seule page", "aide-mémoire" } };
+
+        // Pose la question, vérifie qu'il y a une vraie imprimante. « imprimer » reçoit l'imprimante et les pages choisies.
+        void DemanderImpression(string titre, string[][] feuilles, MethodInvoker retour, Action<string, string> imprimer)
         {
-            if (Programme.Demo) { PoserImpression(Imprimante.ParDefaut(), titre, plusieursFeuilles, retour, imprimer); return; }
+            if (Programme.Demo) { PoserImpression(Imprimante.ParDefaut(), titre, feuilles, retour, imprimer); return; }
             // Une imprimante partagée et éteinte peut mettre longtemps à répondre : on n'attend pas sur l'écran.
             Page depuis = page;
             Bulle("Un instant, PC Facile cherche l'imprimante.", true);
             Thread fil = new Thread(delegate ()
             {
                 string trouvee = Imprimante.ParDefaut();
-                try { BeginInvoke(new MethodInvoker(delegate { if (page == depuis) PoserImpression(trouvee, titre, plusieursFeuilles, retour, imprimer); })); } catch { }
+                try { BeginInvoke(new MethodInvoker(delegate { if (page == depuis) PoserImpression(trouvee, titre, feuilles, retour, imprimer); })); } catch { }
             });
             fil.IsBackground = true;
             fil.Start();
         }
 
-        void PoserImpression(string imprimante, string titre, bool plusieursFeuilles, MethodInvoker retour, Action<string, bool> imprimer)
+        void PoserImpression(string imprimante, string titre, string[][] feuilles, MethodInvoker retour, Action<string, string> imprimer)
         {
             Question q = new Question();
             q.Icone = "imprimante";
@@ -360,8 +366,12 @@ namespace Dis21.PcFacile
             }
             q.Titre = titre;
             q.Texte = "Sur l'imprimante " + Imprimante.NomCourt(imprimante) + ". Vérifiez qu'elle est allumée et qu'elle a du papier.";
-            q.Ajouter(plusieursFeuilles ? "Tout imprimer" : "Oui, imprimer", "", null, Allure.Plein, delegate { retour(); imprimer(imprimante, false); });
-            if (plusieursFeuilles) q.Ajouter("Une seule feuille", "La première", null, Allure.Contour, delegate { retour(); imprimer(imprimante, true); });
+            if (feuilles == FeuillesCours) q.Texte += "\n\nTout le cours prend " + CoursClavier.Pages + " feuilles, moitié moins en recto verso. L'aide-mémoire résume l'essentiel sur une seule.";
+            foreach (string[] f in feuilles)
+            {
+                string pages = f[2];
+                q.Ajouter(f[0], f[1], null, f == feuilles[0] ? Allure.Plein : Allure.Contour, delegate { retour(); imprimer(imprimante, pages); });
+            }
             q.Ajouter("Ne pas imprimer", "", null, Allure.Contour, retour);
             Demander(q);
         }
@@ -370,12 +380,15 @@ namespace Dis21.PcFacile
         {
             if (navigateur == null || navigateur.Active == null) return;
             Page retour = page;
-            DemanderImpression(retour == Page.Mail ? "Imprimer ce mail ?" : LitUnPapier ? "Imprimer ce papier ?" : "Imprimer cette page ?", true, delegate { AllerA(retour); }, delegate (string imprimante, bool premiere)
+            bool aide = LitUnPapier && papierLu.Cours && papierLu.Nom == CoursClavier.AideMemoire, cours = LitUnPapier && papierLu.Cours && !aide;
+            DemanderImpression(retour == Page.Mail ? "Imprimer ce mail ?" : aide ? "Imprimer l'aide-mémoire ?" : cours ? "Imprimer le cours ?" : LitUnPapier ? "Imprimer ce papier ?" : "Imprimer cette page ?", aide ? UneFeuille : cours ? FeuillesCours : Feuilles, delegate { AllerA(retour); }, delegate (string imprimante, string pages)
             {
                 if (page != retour || navigateur == null || navigateur.Active == null) return;   // la page a disparu entre-temps
+                bool seule = pages == "aide-mémoire";
+                if (seule) { pages = ""; if (!LireCours(true)) return; }   // un PDF à part : on voit à l'écran ce qui s'imprime
                 if (Programme.Demo) { Bulle("Mode démonstration : rien n'est imprimé."); return; }
-                Bulle("PC Facile envoie la page à l'imprimante.");
-                navigateur.Imprimer(imprimante, premiere, FinImpression);
+                Bulle(aide || seule ? "PC Facile envoie l'aide-mémoire à l'imprimante." : cours ? "PC Facile envoie le cours à l'imprimante." : "PC Facile envoie la page à l'imprimante.");
+                navigateur.Imprimer(imprimante, pages, FinImpression);
             });
         }
 
@@ -383,7 +396,7 @@ namespace Dis21.PcFacile
         {
             string chemin = photos[photoVue].Chemin;
             int rang = photoVue;
-            DemanderImpression("Imprimer cette photo ?", false, delegate { AllerA(Page.Photo); if (photoGrande == null) MontrerPhoto(rang); }, delegate (string imprimante, bool premiere)
+            DemanderImpression("Imprimer cette photo ?", UneFeuille, delegate { AllerA(Page.Photo); if (photoGrande == null) MontrerPhoto(rang); }, delegate (string imprimante, string pages)
             {
                 if (Programme.Demo) { Bulle("Mode démonstration : rien n'est imprimé."); return; }
                 Bulle("PC Facile envoie la photo à l'imprimante.");
@@ -434,7 +447,7 @@ namespace Dis21.PcFacile
                 default: PreparerEtatCourrier(etat); PreparerEtatLecon(etat); break;
                 case "message": MessageDuSite("verif-compte.com", "ALERTE ! Votre ordinateur est bloqué. Appelez immédiatement le support au 01 00 00 00 00.", false, delegate { }); break;
                 case "quitter": QuitterLaPage("impots.gouv.fr", delegate { }); break;
-                case "imprimer": DemanderImpression("Imprimer cette page ?", true, delegate { }, delegate { }); break;
+                case "imprimer": DemanderImpression("Imprimer cette page ?", Feuilles, delegate { }, delegate { }); break;
                 case "papier":
                     page = Page.Internet;
                     PapierArrive(Path.Combine(Fichiers.Telechargements, "Attestation d'assurance habitation.pdf"), "assurance-exemple.fr", true);
